@@ -19,7 +19,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
 
   const activeSlide = HERO_SLIDES[activeIndex];
 
@@ -32,23 +32,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       if (contentRef.current) {
         gsap.fromTo(
           contentRef.current.children,
-          { opacity: 0, y: 26 },
+          { opacity: 0, y: 24 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.85,
-            stagger: 0.12,
+            duration: 0.8,
+            stagger: 0.1,
             ease: 'power3.out',
-            delay: 0.1,
+            delay: 0.08,
           }
-        );
-      }
-
-      if (slideRefs.current[0]) {
-        gsap.fromTo(
-          slideRefs.current[0],
-          { scale: 1.06 },
-          { scale: 1.0, duration: SLIDE_INTERVAL_MS / 1000, ease: 'sine.out' }
         );
       }
     }, sectionRef);
@@ -56,43 +48,33 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     return () => ctx.revert();
   }, []);
 
+  // Gentle scale motion on active slide image only (opacity handled deterministically via CSS)
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const activeImg = imgRefs.current[activeIndex];
+    if (!activeImg) return;
+
+    gsap.killTweensOf(activeImg);
+    gsap.fromTo(
+      activeImg,
+      { scale: 1.05 },
+      { scale: 1.0, duration: SLIDE_INTERVAL_MS / 1000, ease: 'sine.out' }
+    );
+  }, [activeIndex]);
+
   const switchSlide = useCallback((nextIdx: number) => {
-    setActiveIndex((prevIdx) => {
-      if (prevIdx === nextIdx) return prevIdx;
-
-      const prevEl = slideRefs.current[prevIdx];
-      const nextEl = slideRefs.current[nextIdx];
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (prevEl && nextEl && !prefersReducedMotion) {
-        gsap.killTweensOf(prevEl);
-        gsap.killTweensOf(nextEl);
-
-        gsap.to(prevEl, { opacity: 0, duration: 0.85, ease: 'power2.inOut' });
-        gsap.fromTo(
-          nextEl,
-          { opacity: 0, scale: 1.05 },
-          { opacity: 1, scale: 1.0, duration: 0.95, ease: 'power2.out' }
-        );
-        gsap.to(nextEl, {
-          scale: 1.03,
-          duration: SLIDE_INTERVAL_MS / 1000,
-          ease: 'none',
-          delay: 0.95,
-        });
-      }
-
-      return nextIdx;
-    });
+    setActiveIndex(nextIdx);
   }, []);
 
   const handleNext = useCallback(() => {
-    switchSlide((activeIndex + 1) % HERO_SLIDES.length);
-  }, [activeIndex, switchSlide]);
+    setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+  }, []);
 
   const handlePrev = useCallback(() => {
-    switchSlide((activeIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  }, [activeIndex, switchSlide]);
+    setActiveIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  }, []);
 
   useEffect(() => {
     if (isPaused) return;
@@ -109,33 +91,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       aria-label="Afri Fitters Architectural Hero"
       className="relative min-h-[92vh] lg:min-h-screen flex flex-col justify-end overflow-hidden bg-[#0D0D0F] pt-28"
     >
-      {/* Full-Bleed High-Resolution Architectural Photography Stack */}
+      {/* Full-Bleed Genuine Afri Fitters Photography Stack */}
       <div className="absolute inset-0 z-0">
-        {HERO_SLIDES.map((slide, idx) => (
-          <div
-            key={slide.id}
-            ref={(el) => {
-              slideRefs.current[idx] = el;
-            }}
-            className="absolute inset-0 will-change-transform"
-            style={{
-              opacity: idx === activeIndex ? 1 : 0,
-              zIndex: idx === activeIndex ? 2 : 1,
-            }}
-          >
-            <img
-              src={slide.image}
-              alt={slide.contextTitle}
-              fetchPriority={idx === 0 ? 'high' : 'auto'}
-              loading={idx === 0 ? 'eager' : 'lazy'}
-              className="w-full h-full object-cover object-center brightness-[0.82] contrast-[1.03]"
-            />
-          </div>
-        ))}
+        {HERO_SLIDES.map((slide, idx) => {
+          const isActive = idx === activeIndex;
+          return (
+            <div
+              key={slide.id}
+              className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+                isActive ? 'opacity-100 z-[2]' : 'opacity-0 z-[1] pointer-events-none'
+              }`}
+            >
+              <img
+                ref={(el) => {
+                  imgRefs.current[idx] = el;
+                }}
+                src={slide.image}
+                alt={slide.contextTitle}
+                fetchPriority={idx === 0 ? 'high' : 'auto'}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                className="w-full h-full object-cover object-center brightness-[0.94] contrast-[1.03] will-change-transform"
+              />
+            </div>
+          );
+        })}
 
-        {/* Refined Architectural Vignette Scrims (Preserves Crisp Woodgrain & Lighting) */}
-        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#0D0D0F] via-[#0D0D0F]/45 to-[#0D0D0F]/30 pointer-events-none" />
-        <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#0D0D0F]/85 via-[#0D0D0F]/35 to-transparent pointer-events-none" />
+        {/* Localized Legibility Scrims — Keeps Woodgrain & Craftsmanship Bright and Clear */}
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#0D0D0F]/92 via-[#0D0D0F]/30 to-[#0D0D0F]/20 pointer-events-none" />
+        <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#0D0D0F]/80 via-[#0D0D0F]/25 to-transparent pointer-events-none" />
       </div>
 
       {/* Foreground Content */}
@@ -154,7 +137,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           {/* Main Headline */}
-          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-semibold text-[#FAF7F2] tracking-[-0.015em] leading-[1.04]">
+          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-semibold text-[#FAF7F2] tracking-[-0.015em] leading-[1.04] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
             Crafting Spaces.{' '}
             <span className="italic font-medium text-[#D8B48A] block sm:inline">
               Creating Experiences.
@@ -162,7 +145,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </h1>
 
           {/* Supporting Statement */}
-          <p className="text-base sm:text-lg lg:text-xl text-[#FAF7F2]/85 max-w-2xl leading-relaxed font-light">
+          <p className="text-base sm:text-lg lg:text-xl text-[#FAF7F2]/90 max-w-2xl leading-relaxed font-light drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
             Custom carpentry, cabinetry and interior-fitting solutions for homes, hospitality and commercial environments.
           </p>
 
@@ -180,7 +163,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <button
               type="button"
               onClick={onExploreWork}
-              className="group inline-flex items-center gap-3 px-7 py-4 rounded-xl bg-[#0D0D0F]/65 hover:bg-[#FAF7F2]/15 backdrop-blur-md text-[#FAF7F2] border border-[#FAF7F2]/25 hover:border-[#C59B6D] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] transition-all duration-300 cursor-pointer"
+              className="group inline-flex items-center gap-3 px-7 py-4 rounded-xl bg-[#0D0D0F]/65 hover:bg-[#FAF7F2]/15 backdrop-blur-md text-[#FAF7F2] border border-[#FAF7F2]/30 hover:border-[#C59B6D] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] transition-all duration-300 cursor-pointer"
             >
               <span>Explore Our Work</span>
               <ArrowDownRight className="w-4 h-4 text-[#C59B6D] transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
@@ -189,20 +172,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
 
         {/* Bottom Architectural Scene & Material Scrubber */}
-        <div className="mt-10 pt-6 border-t border-white/12 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="mt-10 pt-6 border-t border-white/15 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           {/* Active Scene Spec */}
           <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-9 h-9 rounded-lg bg-white/8 border border-[#C59B6D]/35 flex items-center justify-center shrink-0 text-[#C59B6D]">
+            <div className="w-9 h-9 rounded-lg bg-[#0D0D0F]/70 backdrop-blur-md border border-[#C59B6D]/40 flex items-center justify-center shrink-0 text-[#C59B6D]">
               <Layers className="w-4 h-4" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#FAF7F2]">
                 <span>{activeSlide.contextTitle}</span>
-                <span className="px-2 py-0.5 rounded bg-white/10 font-mono-tech text-[10px] text-[#C59B6D]">
+                <span className="px-2 py-0.5 rounded bg-[#0D0D0F]/70 border border-white/10 font-mono-tech text-[10px] text-[#C59B6D]">
                   {activeSlide.attribution}
                 </span>
               </div>
-              <p className="font-mono-tech text-[11px] text-[#FAF7F2]/60 mt-0.5">
+              <p className="font-mono-tech text-[11px] text-[#FAF7F2]/75 mt-0.5">
                 {activeSlide.materialSpec}
               </p>
             </div>
@@ -219,10 +202,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     type="button"
                     onClick={() => switchSlide(idx)}
                     aria-label={`Show hero scene ${idx + 1}: ${slide.contextTitle}`}
-                    className={`px-3 py-1.5 rounded-lg border text-left transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg border text-left transition-all cursor-pointer backdrop-blur-md ${
                       isActive
-                        ? 'bg-[#C59B6D]/20 border-[#C59B6D] text-[#FAF7F2]'
-                        : 'bg-white/5 border-white/12 text-[#FAF7F2]/60 hover:text-[#FAF7F2] hover:border-white/25'
+                        ? 'bg-[#C59B6D]/25 border-[#C59B6D] text-[#FAF7F2]'
+                        : 'bg-[#0D0D0F]/55 border-white/15 text-[#FAF7F2]/75 hover:text-[#FAF7F2] hover:border-white/30'
                     }`}
                   >
                     <span className="font-mono-tech text-[11px] font-semibold">
@@ -238,7 +221,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous hero photograph"
-                className="w-9 h-9 rounded-lg bg-white/8 hover:bg-[#C59B6D] text-[#FAF7F2] hover:text-[#0D0D0F] border border-white/15 transition-colors flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 rounded-lg bg-[#0D0D0F]/65 hover:bg-[#C59B6D] text-[#FAF7F2] hover:text-[#0D0D0F] border border-white/20 backdrop-blur-md transition-colors flex items-center justify-center cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -246,7 +229,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 type="button"
                 onClick={handleNext}
                 aria-label="Next hero photograph"
-                className="w-9 h-9 rounded-lg bg-white/8 hover:bg-[#C59B6D] text-[#FAF7F2] hover:text-[#0D0D0F] border border-white/15 transition-colors flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 rounded-lg bg-[#0D0D0F]/65 hover:bg-[#C59B6D] text-[#FAF7F2] hover:text-[#0D0D0F] border border-white/20 backdrop-blur-md transition-colors flex items-center justify-center cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
