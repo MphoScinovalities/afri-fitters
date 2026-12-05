@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="10" fill="#0D0D0F"/>
+  <rect x="4" y="4" width="56" height="56" rx="7" stroke="#C59B6D" stroke-opacity="0.35" stroke-width="1.2"/>
+  <!-- Architectural Mitered Joinery Monogram AF -->
+  <path d="M14 48L25 16H31L42 48H36.2L33.8 40.5H22.2L19.8 48H14ZM23.8 35.5H32.2L28 22.4L23.8 35.5Z" fill="#FAF7F2"/>
+  <path d="M40 16H52V21H45.5V29.5H51V34.5H45.5V48H40V16Z" fill="#C59B6D"/>
+  <line x1="14" y1="52" x2="52" y2="52" stroke="#B87333" stroke-width="1.5"/>
+</svg>
