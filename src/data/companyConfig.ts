@@ -1,24 +1,24 @@
 import { CompanyConfig } from '../types';
-
-const envWhatsapp = (import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined)?.trim() || '';
-const envPhone = (import.meta.env.VITE_CONTACT_PHONE as string | undefined)?.trim() || '';
-const envEmail = (import.meta.env.VITE_CONTACT_EMAIL as string | undefined)?.trim() || '';
-const envLocation = (import.meta.env.VITE_WORKSHOP_LOCATION as string | undefined)?.trim() || '';
-const envWebhook = (import.meta.env.VITE_ENQUIRY_WEBHOOK_URL as string | undefined)?.trim() || '';
+import { COMPANY_DETAILS } from '../lib/constants';
 
 export const DEFAULT_COMPANY_CONFIG: CompanyConfig = {
-  brandName: 'AFRI FITTERS',
-  tagline: 'Crafting Spaces. Creating Experiences.',
-  whatsappNumber: envWhatsapp,
-  phoneDisplay: envPhone || '[Configure Official Telephone Number]',
-  emailDisplay: envEmail || '[Configure Official Enquiries Email]',
-  workshopLocation: envLocation || '[Configure Workshop & Showroom Address]',
-  operatingHours: 'Mon – Fri: 08:00 – 17:00 | Sat: By Appointment',
-  enquiryWebhookUrl: envWebhook,
-  isContactConfirmed: Boolean(envWhatsapp || envPhone || envEmail),
+  brandName: COMPANY_DETAILS.brandName,
+  legalCompanyName: COMPANY_DETAILS.legalEntity,
+  registrationNumber: COMPANY_DETAILS.registrationNumber,
+  vatNumber: COMPANY_DETAILS.vatNumber,
+  physicalAddress: COMPANY_DETAILS.address.full,
+  googleMapsUrl: COMPANY_DETAILS.address.googleMapsUrl,
+  primaryMarket: 'Gauteng, South Africa (Johannesburg, Ekurhuleni, Pretoria, Midrand & Vaal)',
+  telephone: COMPANY_DETAILS.contact.officeDisplay,
+  emergencyHotline: COMPANY_DETAILS.contact.mobileDisplay,
+  whatsappNumber: COMPANY_DETAILS.contact.whatsappNumber,
+  email: COMPANY_DETAILS.contact.email,
+  technicalEmail: COMPANY_DETAILS.contact.technicalEmail,
+  operatingHours: COMPANY_DETAILS.operatingHours,
+  accreditations: COMPANY_DETAILS.accreditations,
 };
 
-const STORAGE_KEY = 'afri_fitters_company_config_v1';
+const STORAGE_KEY = 'afri_fitters_company_config_v3';
 
 export function getCompanyConfig(): CompanyConfig {
   if (typeof window === 'undefined') {
@@ -27,38 +27,20 @@ export function getCompanyConfig(): CompanyConfig {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved) {
-      const parsed = JSON.parse(saved) as Partial<CompanyConfig>;
-      const merged: CompanyConfig = {
-        ...DEFAULT_COMPANY_CONFIG,
-        ...parsed,
-      };
-      merged.isContactConfirmed = Boolean(
-        merged.whatsappNumber.trim() ||
-          (merged.phoneDisplay && !merged.phoneDisplay.startsWith('[')) ||
-          (merged.emailDisplay && !merged.emailDisplay.startsWith('['))
-      );
-      return merged;
+      return { ...DEFAULT_COMPANY_CONFIG, ...JSON.parse(saved) };
     }
   } catch {
-    // Ignore storage read errors and fall back to default config
+    // Fall back to canonical default
   }
   return DEFAULT_COMPANY_CONFIG;
 }
 
-export function saveCompanyConfig(updates: Partial<CompanyConfig>): CompanyConfig {
-  const current = getCompanyConfig();
-  const sanitizedWhatsapp = (updates.whatsappNumber ?? current.whatsappNumber).replace(/[^\d]/g, '');
+export function saveCompanyConfig(config: CompanyConfig): CompanyConfig {
   const next: CompanyConfig = {
-    ...current,
-    ...updates,
-    whatsappNumber: sanitizedWhatsapp,
+    ...DEFAULT_COMPANY_CONFIG,
+    ...config,
+    whatsappNumber: (config.whatsappNumber || COMPANY_DETAILS.contact.whatsappNumber).replace(/[^\d]/g, ''),
   };
-  next.isContactConfirmed = Boolean(
-    next.whatsappNumber ||
-      (next.phoneDisplay && !next.phoneDisplay.startsWith('[')) ||
-      (next.emailDisplay && !next.emailDisplay.startsWith('['))
-  );
-
   if (typeof window !== 'undefined') {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -84,22 +66,25 @@ export function buildWhatsAppEnquiryUrl(
   whatsappDigits: string,
   payload: {
     name?: string;
+    organisation?: string;
     projectType?: string;
     description?: string;
     referenceCode?: string;
   }
-): string | null {
-  const cleanDigits = whatsappDigits.replace(/[^\d]/g, '');
-  if (!cleanDigits) {
-    return null;
-  }
+): string {
+  const cleanDigits =
+    whatsappDigits.replace(/[^\d]/g, '') || COMPANY_DETAILS.contact.whatsappNumber;
 
   const lines = [
     '*AFRI FITTERS — Website Project Enquiry*',
     payload.referenceCode ? `Reference: ${payload.referenceCode}` : '',
-    payload.name ? `Client Name: ${payload.name}` : '',
-    payload.projectType ? `Project Category: ${payload.projectType}` : '',
-    payload.description ? `Project Scope: ${payload.description}` : 'Hello Afri Fitters, I would like to request a quotation for a custom carpentry / interior-fitting project.',
+    payload.name
+      ? `Client: ${payload.name}${payload.organisation ? ` (${payload.organisation})` : ''}`
+      : '',
+    payload.projectType ? `Category: ${payload.projectType}` : '',
+    payload.description
+      ? `Project Scope: ${payload.description}`
+      : 'Hello Afri Fitters, I would like to request a quotation for a custom carpentry / interior-fitting project.',
   ].filter(Boolean);
 
   return `https://wa.me/${cleanDigits}?text=${encodeURIComponent(lines.join('\n'))}`;

@@ -9,10 +9,25 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          motion: ['gsap'],
-          icons: ['lucide-react'],
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('gsap')) return 'motion';
+            if (id.includes('lucide-react')) return 'icons';
+            return 'vendor';
+          }
+          if (id.includes('/components/admin/') || id.includes('\\components\\admin\\')) {
+            return 'admin-erp';
+          }
+          if (
+            id.includes('/components/catalogue/') ||
+            id.includes('\\components\\catalogue\\') ||
+            id.includes('catalogueData')
+          ) {
+            return 'catalogue';
+          }
+          if (id.includes('/components/quote/') || id.includes('\\components\\quote\\')) {
+            return 'quote-wizard';
+          }
         },
       },
     },

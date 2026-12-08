@@ -1,90 +1,62 @@
-# AFRI FITTERS
-## Crafting Spaces. Creating Experiences.
+# AFRI FITTERS — Bespoke Carpentry, Cabinetry & Commercial Interior Fitting Platform
 
-Modern architectural digital showroom for **Afri Fitters** — a specialist carpentry, custom cabinetry, commercial shopfitting, and interior-fitting company serving residential, hospitality, retail, and commercial environments.
+**Tagline:** *Crafting Spaces. Creating Experiences.*
 
----
-
-### 1. Brand & Design System
-
-- **Positioning**: Precision carpentry, custom cabinetry, commercial reception counters, shopfitting, and architectural interior installations.
-- **Colour Palette**:
-  - Charcoal Black: `#0D0D0F` / `#151619`
-  - Dark Architectural Slate: `#181A1F`
-  - Warm White & Ivory: `#FAF7F2` / `#F4EFE6`
-  - Natural Wood Tones: `#9B6B43` / `#684326`
-  - Brushed Bronze & Copper Accents: `#C59B6D` / `#D8B48A` / `#B87333`
-- **Typography**:
-  - Editorial Display Serif: `Cormorant Garamond`
-  - Architectural Sans-Serif: `Plus Jakarta Sans`
-  - Technical Specification Monospace: `JetBrains Mono`
+A modern, agency-grade digital showroom, 93-piece master product catalogue, POPIA-compliant commercial quotation wizard, and internal Bill-of-Quantities (BOQ) operations portal built for **Afri Fitters (Pty) Ltd**.
 
 ---
 
-### 2. Core Website Architecture
+## Canonical Company Details
 
-1. **Architectural Hero (`#home`)**:
-   - Full-viewport widescreen showcase featuring *"Crafting Spaces. Creating Experiences."*
-   - Interactive material-spec scene switcher with GSAP Ken Burns motion (`prefers-reduced-motion` compliant).
-2. **Featured Architectural Direction (`#featured`)**:
-   - Asymmetric Bento showcase highlighting flagship reception, luxury residential kitchen, and hospitality banquette installations.
-3. **About Afri Fitters (`#about`)**:
-   - Split joinery visual composition and 4-step precision workflow (`Site Measure & Brief` → `Material & Joinery Spec` → `Workshop Fabrication` → `Precision Installation`).
-4. **Specialist Services (`#services`)**:
-   - Six interactive visual service divisions:
-     1. Hospitality Fitting
-     2. Residential Carpentry
-     3. Commercial Shopfitting
-     4. Reception & Front Desk Installations
-     5. Custom Cabinetry & Joinery
-     6. Specialised Interior Fittings
-5. **Interactive Project Portfolio (`#portfolio`)**:
-   - Filterable 24-piece digital showroom across *Hospitality Projects*, *Residential Projects*, *Shopping Centre Projects*, *Retail Installations*, *Reception Areas*, and *Custom Cabinetry*.
-   - Full-screen keyboard-accessible Lightbox Modal (`←`, `→`, `Esc`) with material specs, scope highlights, and one-click enquiry pre-population.
-6. **Why Choose Afri Fitters (`#why-us`)**:
-   - Six craftsmanship pillars and multi-sector commercial & residential coverage.
-7. **Validated Project Enquiry & WhatsApp Desk (`#contact`)**:
-   - Client-side validated project quotation form generating unique enquiry reference codes (`AF-YYYY-XXXX`).
-   - Configurable WhatsApp integration and contact placeholders (no fabricated phone numbers, emails, or addresses).
+- **Brand / Entity:** AFRI FITTERS (`Afri Fitters (Pty) Ltd`)
+- **Physical Workshop & Head Office:** `77 Wilmington Crescent, Lyndhurst, Johannesburg, Gauteng, 2192, South Africa`
+- **Landline:** `011 346 5018` (`+27113465018`)
+- **Direct Call / WhatsApp Desk:** `083 432 8394` (`+27834328394`)
+- **Email:** `info@afrismmehub.co.za`
+
+*(All corporate contact details are centralized in `src/lib/constants.ts` and editable at runtime via **Admin Management → Company Config**.)*
 
 ---
 
-### 3. Configurable Contact & WhatsApp Setup
+## Core Architecture & Features
 
-No unconfirmed company contact details are hardcoded. Configure official details via either method:
-
-1. **Environment Variables (`.env`)**:
-   Copy `.env.example` to `.env`:
-   ```bash
-   VITE_WHATSAPP_NUMBER=27820000000
-   VITE_CONTACT_PHONE=+27 (0) 11 000 0000
-   VITE_CONTACT_EMAIL=enquiries@afrifitters.co.za
-   VITE_WORKSHOP_LOCATION=Johannesburg, South Africa
-   VITE_ENQUIRY_WEBHOOK_URL=
-   ```
-2. **In-Browser Configuration Modal**:
-   Click the **Configure** slider icon in the navigation bar or Contact section to test and save live WhatsApp/contact details in local storage.
+1. **10-Slide GSAP Architectural Hero & Thumbnail Scrubber (`src/components/sections/HeroSection.tsx`)**
+   - Hardware-accelerated GSAP zoom & crossfade hero with top application badges and an interactive 10-slide thumbnail scrubber (`01`–`10`).
+2. **GSAP Dual-Rail Kinetic Architectural Gallery (`src/components/sections/GsapShowcaseSection.tsx`)**
+   - Opposing continuous GSAP motion rails showcasing 16 additional unique joinery installations with smooth `timeScale` hover-pause, manual play/pause toggle, and direct Catalogue jump links.
+3. **Full 93-Piece Master Product & Installation Catalogue Page (`src/components/catalogue/CataloguePage.tsx` / `#catalogue`)**
+   - Includes **all 93 genuine photographs** (`CAT-001` through `CAT-093`) from the Afri Fitters archive, studio-cleaned, perimeter-cropped, bilateral-denoised, filmic tone-balanced, and mastered to high-definition WebP.
+   - Real-time search, category filters with live counts, 3 layout modes (**Architectural Grid**, **Large Editorial Plates**, **QS Spec Index**), Print/PDF Catalogue support, full-screen HD Lightbox, and a **Multi-Item BOQ Shortlist Dock**.
+4. **6 Specialist Carpentry & Shopfitting Divisions + Expandable QS Technical Schedules**
+   - Hospitality Fitting, Residential Carpentry, Commercial Shopfitting, Reception & Front Desk Installations, Custom Cabinetry & Joinery, and Specialised Interior Fittings, paired with an expandable 8-system specification schedule (`AF-REC-01`..`AF-COM-08`).
+5. **4-Step POPIA-Compliant Quote Wizard & WhatsApp Dispatch (`src/components/quote/`)**
+   - Captures Gauteng municipal region, facility profile, joinery categories, finish specifications, laser site-measure scheduling, drawing file references, and POPIA Act No. 4 of 2013 consent, issuing a formal `AFR-2026-XXXX` reference.
+6. **Corporate Brand Identity Kit & Admin Operations / BOQ Costing Portal (`src/components/brand/`, `src/components/admin/`)**
+   - Vector logo suite, copyable HEX swatches, typography guide, lead status management, dynamic ZAR BOQ Quotation Builder with automatic **15% South African VAT** and **50% / 30% / 20%** fabrication milestones, maintenance SLAs, and live Company Configuration.
 
 ---
 
-### 4. Tech Stack & Commands
+## Tech Stack & Commands
 
-- **Framework**: React 19 + TypeScript 5 + Vite 6
-- **Styling**: Tailwind CSS v4
-- **Motion**: GSAP 3 + ScrollTrigger
-- **Icons**: Lucide React
-- **Asset Pipeline**: Sharp (`scripts/optimize-images.mjs` — 39 unique genuine Afri Fitters WebP photographs with zero image repetition)
+- **Framework:** React 19 + TypeScript 5 + Vite 6
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`)
+- **Motion:** GSAP 3 + ScrollTrigger
+- **Icons:** Lucide React
+- **Image Mastering Pipeline:** Node.js + Sharp (`scripts/optimize-images.mjs`)
 
 ```bash
 # Install dependencies
-npm.cmd install
+npm install
 
-# Start development server
-npm.cmd run dev
+# Re-run HD image cleaning & WebP mastering pipeline
+node scripts/optimize-images.mjs
 
-# Build production bundle
-npm.cmd run build
+# Start local dev server
+npm run dev
 
-# Preview production bundle
-npm.cmd run preview
+# Type-check and build production bundle
+npm run build
+
+# Preview production build
+npm run preview
 ```

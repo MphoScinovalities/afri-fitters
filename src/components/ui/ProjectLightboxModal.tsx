@@ -18,7 +18,6 @@ interface ProjectLightboxModalProps {
   onClose: () => void;
   onSelectProject: (project: PortfolioItem) => void;
   onRequestSimilar: (project: PortfolioItem) => void;
-  onOpenConfig: () => void;
 }
 
 export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
@@ -28,7 +27,6 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
   onClose,
   onSelectProject,
   onRequestSimilar,
-  onOpenConfig,
 }) => {
   const currentIndex = project
     ? projectList.findIndex((item) => item.id === project.id)
@@ -96,13 +94,11 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
             className="w-full h-full max-h-[75vh] object-contain"
           />
 
-          {/* Counter Pill */}
           <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-xs text-[#FAF7F2]">
             {String(currentIndex + 1).padStart(2, '0')} /{' '}
             {String(projectList.length).padStart(2, '0')}
           </div>
 
-          {/* Prev / Next Controls */}
           {projectList.length > 1 && (
             <>
               <button
@@ -128,7 +124,6 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
         {/* Right Architectural Specification Panel (5 Columns) */}
         <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6 max-h-[85vh] overflow-y-auto">
           <div className="space-y-5">
-            {/* Top Bar */}
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#C59B6D] block">
@@ -149,7 +144,6 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
               </button>
             </div>
 
-            {/* Title & Summary */}
             <div>
               <h3
                 id="lightbox-title"
@@ -165,7 +159,6 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
               </p>
             </div>
 
-            {/* Materials */}
             <div>
               <h4 className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#C59B6D] mb-2.5">
                 Materials &amp; Finishes
@@ -182,7 +175,6 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
               </div>
             </div>
 
-            {/* Joinery Scope */}
             <div>
               <h4 className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#C59B6D] mb-2.5">
                 Joinery &amp; Fitting Highlights
@@ -200,7 +192,6 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
               </ul>
             </div>
 
-            {/* Ownership / Reference Transparency Callout */}
             {project.attribution === 'Design Direction Reference' && (
               <div className="p-3.5 rounded-xl bg-[#C59B6D]/8 border border-[#C59B6D]/25 flex items-start gap-2.5 text-xs text-[#FAF7F2]/75 leading-relaxed">
                 <Info className="w-4 h-4 text-[#C59B6D] shrink-0 mt-0.5" />
@@ -212,37 +203,25 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
             )}
           </div>
 
-          {/* Action Buttons */}
           <div className="pt-4 border-t border-white/10 space-y-2.5">
             <button
               type="button"
               onClick={() => onRequestSimilar(project)}
-              className="w-full py-3.5 px-5 rounded-xl bg-[#C59B6D] hover:bg-[#D5B084] text-[#0D0D0F] text-xs font-bold uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-3.5 px-5 rounded-xl bg-[#C59B6D] hover:bg-[#D5B084] text-[#0D0D0F] text-xs font-extrabold uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <span>Enquire About a Similar Custom Build</span>
+              <span>Request Custom Quotation for Similar Build</span>
               <ArrowUpRight className="w-4 h-4" />
             </button>
 
-            {whatsappUrl ? (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3 px-5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold uppercase tracking-[0.13em] flex items-center justify-center gap-2 transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>Discuss on WhatsApp</span>
-              </a>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenConfig}
-                className="w-full py-3 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-[#FAF7F2]/75 text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <MessageCircle className="w-4 h-4 text-emerald-400" />
-                <span>Configure WhatsApp Number for Instant Chat</span>
-              </button>
-            )}
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3 px-5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-semibold uppercase tracking-[0.13em] flex items-center justify-center gap-2 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>WhatsApp Desk ({companyConfig.emergencyHotline})</span>
+            </a>
           </div>
         </div>
       </div>

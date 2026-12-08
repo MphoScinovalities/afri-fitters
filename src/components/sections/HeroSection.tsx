@@ -1,18 +1,27 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ArrowRight, ArrowDownRight, ChevronLeft, ChevronRight, Layers } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowDown,
+  ChevronLeft,
+  ChevronRight,
+  ShieldCheck,
+  Building2,
+} from 'lucide-react';
 import { HERO_SLIDES } from '../../data/afriFittersData';
 
 interface HeroSectionProps {
-  onEnquire: () => void;
+  onOpenQuote: () => void;
   onExploreWork: () => void;
+  onOpenCatalogue: () => void;
 }
 
 const SLIDE_INTERVAL_MS = 6500;
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
-  onEnquire,
+  onOpenQuote,
   onExploreWork,
+  onOpenCatalogue,
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -23,7 +32,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   const activeSlide = HERO_SLIDES[activeIndex];
 
-  // Initial hero entrance reveal
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
@@ -48,7 +56,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     return () => ctx.revert();
   }, []);
 
-  // Gentle scale motion on active slide image only (opacity handled deterministically via CSS)
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
@@ -63,10 +70,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       { scale: 1.0, duration: SLIDE_INTERVAL_MS / 1000, ease: 'sine.out' }
     );
   }, [activeIndex]);
-
-  const switchSlide = useCallback((nextIdx: number) => {
-    setActiveIndex(nextIdx);
-  }, []);
 
   const handleNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
@@ -89,9 +92,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       aria-label="Afri Fitters Architectural Hero"
-      className="relative min-h-[92vh] lg:min-h-screen flex flex-col justify-end overflow-hidden bg-[#0D0D0F] pt-28"
+      className="relative min-h-[86vh] lg:min-h-[90vh] flex flex-col justify-between overflow-hidden bg-[#0D0D0F] border-b border-white/10 select-none"
     >
-      {/* Full-Bleed Genuine Afri Fitters Photography Stack */}
+      {/* 1. Large Cleaned High-Definition Afri Fitters Photography */}
       <div className="absolute inset-0 z-0">
         {HERO_SLIDES.map((slide, idx) => {
           const isActive = idx === activeIndex;
@@ -110,130 +113,149 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 alt={slide.contextTitle}
                 fetchPriority={idx === 0 ? 'high' : 'auto'}
                 loading={idx === 0 ? 'eager' : 'lazy'}
-                className="w-full h-full object-cover object-center brightness-[0.94] contrast-[1.03] will-change-transform"
+                className="w-full h-full object-cover object-center brightness-[0.95] contrast-[1.03] will-change-transform"
               />
             </div>
           );
         })}
 
-        {/* Localized Legibility Scrims — Keeps Woodgrain & Craftsmanship Bright and Clear */}
-        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#0D0D0F]/92 via-[#0D0D0F]/30 to-[#0D0D0F]/20 pointer-events-none" />
-        <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#0D0D0F]/80 via-[#0D0D0F]/25 to-transparent pointer-events-none" />
+        {/* Targeted Gradient Keeping Craftsmanship Crisp and Clear */}
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#0D0D0F]/94 via-[#0D0D0F]/32 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#0D0D0F]/82 via-[#0D0D0F]/25 to-transparent hidden lg:block pointer-events-none" />
       </div>
 
-      {/* Foreground Content */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pb-10 lg:pb-14">
-        <div ref={contentRef} className="max-w-3xl space-y-6">
-          {/* Prominent Company & Craft Eyebrow */}
-          <div className="inline-flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-[#0D0D0F]/75 backdrop-blur-md border border-[#C59B6D]/45 max-w-full">
-            <span className="w-2 h-2 rounded-full bg-[#C59B6D] shrink-0" />
-            <span className="font-mono-tech text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C59B6D] whitespace-nowrap">
-              AFRI FITTERS
-            </span>
-            <span className="text-white/30 shrink-0">•</span>
-            <span className="text-[11px] sm:text-xs font-medium text-[#FAF7F2]/85 truncate">
-              {activeSlide.eyebrow}
-            </span>
-          </div>
+      {/* 2. Top Architectural Status & Application Badges */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 w-full flex items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-[#C59B6D]/45 text-xs font-bold uppercase tracking-wider text-[#C59B6D] shadow-lg max-w-full">
+          <span className="w-2 h-2 rounded-full bg-[#C59B6D] animate-pulse shrink-0" />
+          <span className="truncate">{activeSlide.eyebrow}</span>
+        </div>
 
-          {/* Main Headline */}
-          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-semibold text-[#FAF7F2] tracking-[-0.015em] leading-[1.04] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
+        <div className="hidden md:flex items-center gap-2.5 text-xs font-medium text-[#FAF7F2]/85 bg-black/55 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15">
+          <span className="text-[#FAF7F2]/55">Application:</span>
+          <span className="text-[#FAF7F2] font-semibold">{activeSlide.sector}</span>
+        </div>
+      </div>
+
+      {/* 3. Main Hero Content */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 mt-auto mb-8 sm:mb-10 w-full">
+        <div ref={contentRef} className="max-w-3xl space-y-4 sm:space-y-5">
+          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-semibold text-[#FAF7F2] tracking-[-0.015em] leading-[1.04] drop-shadow-[0_4px_24px_rgba(0,0,0,0.5)]">
             Crafting Spaces.{' '}
             <span className="italic font-medium text-[#D8B48A] block sm:inline">
               Creating Experiences.
             </span>
           </h1>
 
-          {/* Supporting Statement */}
-          <p className="text-base sm:text-lg lg:text-xl text-[#FAF7F2]/90 max-w-2xl leading-relaxed font-light drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
+          <p className="text-base sm:text-lg md:text-xl text-[#FAF7F2]/90 leading-relaxed font-light max-w-2xl drop-shadow">
             Custom carpentry, cabinetry and interior-fitting solutions for homes, hospitality and commercial environments.
           </p>
 
-          {/* Primary & Secondary Call-To-Action Buttons */}
-          <div className="pt-2 flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={onEnquire}
-              className="group inline-flex items-center gap-3 px-7 py-4 rounded-xl bg-[#C59B6D] hover:bg-[#D5B084] text-[#0D0D0F] text-xs sm:text-sm font-bold uppercase tracking-[0.14em] transition-all duration-300 shadow-[0_12px_32px_rgba(197,155,109,0.32)] cursor-pointer"
-            >
-              <span>Request a Quotation</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </button>
-
+          {/* Call-to-Action Buttons */}
+          <div className="pt-2 flex flex-wrap items-center gap-3.5">
             <button
               type="button"
               onClick={onExploreWork}
-              className="group inline-flex items-center gap-3 px-7 py-4 rounded-xl bg-[#0D0D0F]/65 hover:bg-[#FAF7F2]/15 backdrop-blur-md text-[#FAF7F2] border border-[#FAF7F2]/30 hover:border-[#C59B6D] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] transition-all duration-300 cursor-pointer"
+              className="px-7 py-4 bg-gradient-to-r from-[#C59B6D] to-[#D8B48A] hover:from-[#D8B48A] hover:to-[#C59B6D] text-[#0D0D0F] font-extrabold text-xs sm:text-sm uppercase tracking-[0.13em] rounded-xl shadow-xl hover:shadow-[#C59B6D]/30 transition-all duration-300 flex items-center gap-2.5 cursor-pointer"
             >
               <span>Explore Our Work</span>
-              <ArrowDownRight className="w-4 h-4 text-[#C59B6D] transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+              <ArrowDown className="w-4 h-4 text-[#0D0D0F] animate-bounce" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenQuote}
+              className="px-6 py-4 bg-black/55 hover:bg-white/15 backdrop-blur-md text-[#FAF7F2] font-bold text-xs sm:text-sm uppercase tracking-[0.13em] rounded-xl border border-white/25 hover:border-[#C59B6D] transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-md"
+            >
+              <span>Request Project Quote</span>
+              <ArrowRight className="w-4 h-4 text-[#C59B6D]" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenCatalogue}
+              className="px-5 py-4 bg-[#151619]/80 hover:bg-[#C59B6D]/25 backdrop-blur-md text-[#D8B48A] font-bold text-xs sm:text-sm uppercase tracking-[0.13em] rounded-xl border border-[#C59B6D]/45 hover:border-[#D8B48A] transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-md"
+            >
+              <span>Master Catalogue (93)</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
-        </div>
 
-        {/* Bottom Architectural Scene & Material Scrubber */}
-        <div className="mt-10 pt-6 border-t border-white/15 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          {/* Active Scene Spec */}
-          <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-9 h-9 rounded-lg bg-[#0D0D0F]/70 backdrop-blur-md border border-[#C59B6D]/40 flex items-center justify-center shrink-0 text-[#C59B6D]">
-              <Layers className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#FAF7F2]">
-                <span>{activeSlide.contextTitle}</span>
-                <span className="px-2 py-0.5 rounded bg-[#0D0D0F]/70 border border-white/10 font-mono-tech text-[10px] text-[#C59B6D]">
-                  {activeSlide.attribution}
-                </span>
-              </div>
-              <p className="font-mono-tech text-[11px] text-[#FAF7F2]/75 mt-0.5">
-                {activeSlide.materialSpec}
-              </p>
-            </div>
+          {/* Clean Craftsmanship & Gauteng Trust Row */}
+          <div className="flex flex-wrap items-center gap-y-2 gap-x-5 text-xs text-[#FAF7F2]/80 font-medium pt-1">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+              SABS Commercial-Grade Timber, Stone &amp; LED Integration
+            </span>
+            <span className="hidden sm:inline-block text-white/30">•</span>
+            <span className="flex items-center gap-1.5">
+              <Building2 className="w-4 h-4 text-[#C59B6D] shrink-0" />
+              Turnkey Site Measure, Lyndhurst Workshop Fabrication &amp; Fitting
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 4. Bottom Interactive Thumbnail Scrubber (Matching Afri Fans / VentAxis Specification) */}
+      <div className="relative z-20 w-full bg-black/85 backdrop-blur-xl border-t border-white/12 py-2.5 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="Previous Joinery Installation"
+              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#C59B6D] text-[#FAF7F2] hover:text-[#0D0D0F] transition-all flex items-center justify-center cursor-pointer border border-white/15"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Next Joinery Installation"
+              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#C59B6D] text-[#FAF7F2] hover:text-[#0D0D0F] transition-all flex items-center justify-center cursor-pointer border border-white/15"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
 
-          {/* Interactive Slide Controls */}
-          <div className="flex items-center justify-between sm:justify-end gap-3">
-            <div className="flex items-center gap-2">
-              {HERO_SLIDES.map((slide, idx) => {
-                const isActive = idx === activeIndex;
-                return (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    onClick={() => switchSlide(idx)}
-                    aria-label={`Show hero scene ${idx + 1}: ${slide.contextTitle}`}
-                    className={`px-3 py-1.5 rounded-lg border text-left transition-all cursor-pointer backdrop-blur-md ${
-                      isActive
-                        ? 'bg-[#C59B6D]/25 border-[#C59B6D] text-[#FAF7F2]'
-                        : 'bg-[#0D0D0F]/55 border-white/15 text-[#FAF7F2]/75 hover:text-[#FAF7F2] hover:border-white/30'
-                    }`}
-                  >
-                    <span className="font-mono-tech text-[11px] font-semibold">
-                      0{idx + 1}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none flex-1 justify-start">
+            {HERO_SLIDES.map((slide, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setActiveIndex(index)}
+                  className={`px-3 py-1.5 rounded-lg text-left transition-all duration-300 flex items-center gap-2.5 border shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'bg-white/15 text-[#FAF7F2] border-[#C59B6D] shadow-md ring-1 ring-[#C59B6D]'
+                      : 'bg-white/5 hover:bg-white/10 text-[#FAF7F2]/70 border-white/10'
+                  }`}
+                >
+                  <div className="w-7 h-7 rounded-md overflow-hidden shrink-0 border border-white/20 bg-black/40">
+                    <img
+                      src={slide.image}
+                      alt={slide.eyebrow}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="font-bold text-xs whitespace-nowrap">
+                    <span className="font-mono-tech text-[#C59B6D] mr-1.5">
+                      {String(index + 1).padStart(2, '0')}
                     </span>
-                  </button>
-                );
-              })}
-            </div>
+                    <span className={isActive ? 'text-[#FAF7F2]' : 'text-[#FAF7F2]/75'}>
+                      {slide.eyebrow}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handlePrev}
-                aria-label="Previous hero photograph"
-                className="w-9 h-9 rounded-lg bg-[#0D0D0F]/65 hover:bg-[#C59B6D] text-[#FAF7F2] hover:text-[#0D0D0F] border border-white/20 backdrop-blur-md transition-colors flex items-center justify-center cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNext}
-                aria-label="Next hero photograph"
-                className="w-9 h-9 rounded-lg bg-[#0D0D0F]/65 hover:bg-[#C59B6D] text-[#FAF7F2] hover:text-[#0D0D0F] border border-white/20 backdrop-blur-md transition-colors flex items-center justify-center cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+          <div className="hidden lg:flex items-center gap-2 text-xs font-mono-tech font-bold text-[#FAF7F2]/50 shrink-0">
+            <span className="text-[#C59B6D]">{String(activeIndex + 1).padStart(2, '0')}</span>
+            <span>/</span>
+            <span>{String(HERO_SLIDES.length).padStart(2, '0')}</span>
           </div>
         </div>
       </div>

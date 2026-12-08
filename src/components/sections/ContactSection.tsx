@@ -1,589 +1,425 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  Send,
-  MessageCircle,
   Phone,
   Mail,
   MapPin,
   Clock,
-  CheckCircle2,
+  MessageSquare,
+  ArrowRight,
+  ShieldCheck,
+  Send,
   AlertCircle,
-  SlidersHorizontal,
-  RotateCcw,
+  FileCheck,
 } from 'lucide-react';
-import { CompanyConfig, EnquirySubmission } from '../../types';
+import { CompanyConfig, QuotationEnquiry } from '../../types';
 import { PROJECT_TYPES } from '../../data/afriFittersData';
+import { submitEnquiry } from '../../lib/erpStore';
 import { buildWhatsAppEnquiryUrl } from '../../data/companyConfig';
 
 interface ContactSectionProps {
   companyConfig: CompanyConfig;
   prefilledProjectType: string;
   prefilledDescription: string;
-  onOpenConfig: () => void;
+  onOpenQuoteWizard: (prefillService?: string) => void;
+  onQuickEnquirySuccess: (enquiry: QuotationEnquiry) => void;
 }
-
-interface FormErrors {
-  name?: string;
-  email?: string;
-  phone?: string;
-  projectType?: string;
-  description?: string;
-}
-
-const ENQUIRIES_STORAGE_KEY = 'afri_fitters_enquiries_v1';
 
 export const ContactSection: React.FC<ContactSectionProps> = ({
   companyConfig,
   prefilledProjectType,
   prefilledDescription,
-  onOpenConfig,
+  onOpenQuoteWizard,
+  onQuickEnquirySuccess,
 }) => {
   const [name, setName] = useState('');
+  const [organisation, setOrganisation] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [projectType, setProjectType] = useState(PROJECT_TYPES[0]);
-  const [description, setDescription] = useState('');
-
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [projectType, setProjectType] = useState(prefilledProjectType || PROJECT_TYPES[0]);
+  const [description, setDescription] = useState(prefilledDescription || '');
+  const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedRecord, setSubmittedRecord] = useState<EnquirySubmission | null>(null);
-  const [whatsappNotice, setWhatsappNotice] = useState<string | null>(null);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (prefilledProjectType) {
       const matched = PROJECT_TYPES.find((pt) =>
         pt.toLowerCase().includes(prefilledProjectType.toLowerCase().split(' ')[0])
       );
-      if (matched) {
-        setProjectType(matched);
-      }
-      setSubmittedRecord(null);
+      if (matched) setProjectType(matched);
     }
   }, [prefilledProjectType]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (prefilledDescription) {
       setDescription(prefilledDescription);
-      setSubmittedRecord(null);
     }
   }, [prefilledDescription]);
 
-  const validate = (): FormErrors => {
-    const nextErrors: FormErrors = {};
+  const handleQuickSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
     if (!name.trim() || name.trim().length < 2) {
-      nextErrors.name = 'Please enter your full name or company contact name.';
+      setError('Please enter your full name or contact person.');
+      return;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     if (!email.trim() || !emailRegex.test(email.trim())) {
-      nextErrors.email = 'Please enter a valid email address.';
+      setError('Please enter a valid email address.');
+      return;
     }
-    const digitsCount = phone.replace(/[^\d]/g, '').length;
-    if (!phone.trim() || digitsCount < 7) {
-      nextErrors.phone = 'Please enter a valid contact phone number (at least 7 digits).';
+    if (!phone.trim() || phone.replace(/[^\d]/g, '').length < 7) {
+      setError('Please enter a valid contact telephone or mobile number.');
+      return;
     }
-    if (!projectType) {
-      nextErrors.projectType = 'Please select the type of project.';
-    }
-    if (!description.trim() || description.trim().length < 15) {
-      nextErrors.description =
-        'Please briefly describe your project scope, dimensions, or site requirements (min 15 characters).';
-    }
-    return nextErrors;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setWhatsappNotice(null);
-
-    const validationErrors = validate();
-    setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) {
+    if (!description.trim() || description.trim().length < 12) {
+      setError('Please describe your carpentry, cabinetry, or shopfitting requirements.');
       return;
     }
 
     setIsSubmitting(true);
-    const refNumber = `AF-${new Date().getFullYear()}-${String(
-      Math.floor(1000 + Math.random() * 9000)
-    )}`;
-
-    const record: EnquirySubmission = {
-      id: `${Date.now()}`,
-      referenceCode: refNumber,
+    const saved = await submitEnquiry({
       name: name.trim(),
+      organisation: organisation.trim() || 'Private Client',
       email: email.trim(),
-      phone: phone.trim(),
-      projectType,
-      description: description.trim(),
-      createdAt: new Date().toISOString(),
-    };
-
-    try {
-      if (companyConfig.enquiryWebhookUrl) {
-        await fetch(companyConfig.enquiryWebhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(record),
-        });
-      }
-    } catch {
-      // Preserve offline/local capture even if external webhook is unreachable
-    }
-
-    try {
-      const existingRaw = window.localStorage.getItem(ENQUIRIES_STORAGE_KEY);
-      const existing: EnquirySubmission[] = existingRaw ? JSON.parse(existingRaw) : [];
-      window.localStorage.setItem(
-        ENQUIRIES_STORAGE_KEY,
-        JSON.stringify([record, ...existing].slice(0, 50))
-      );
-    } catch {
-      // Ignore localStorage quota issues
-    }
-
-    setIsSubmitting(false);
-    setSubmittedRecord(record);
-  };
-
-  const handleWhatsAppEnquiry = () => {
-    setWhatsappNotice(null);
-    const url = buildWhatsAppEnquiryUrl(companyConfig.whatsappNumber, {
-      name: name.trim() || submittedRecord?.name,
-      projectType: projectType || submittedRecord?.projectType,
-      description: description.trim() || submittedRecord?.description,
-      referenceCode: submittedRecord?.referenceCode,
+      telephone: phone.trim(),
+      province: 'Gauteng',
+      city: 'Johannesburg / Gauteng',
+      facilityType: projectType,
+      spaceProfile: 'Custom Interior Fit-Out',
+      projectDescription: description.trim(),
+      selectedCategories: [projectType],
+      estimatedUnits: 1,
+      estimatedAreaM2: 60,
+      preferredFinish: 'Custom Timber, Stone & Hardware Specification',
+      installationType: 'New Custom Fit-Out',
+      requiredDate: new Date(Date.now() + 21 * 86400000).toISOString().split('T')[0],
+      siteMeasureRequired: true,
+      lightingAndPowerRequired: true,
+      budgetRange: 'To Be Assessed on Site',
+      popiaConsent: true,
     });
-
-    if (!url) {
-      setWhatsappNotice(
-        'WhatsApp phone number is currently set to a configurable placeholder. Click "Configure Contact Details" to enter the official Afri Fitters WhatsApp number.'
-      );
-      return;
-    }
-
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
-
-  const resetForm = () => {
+    setIsSubmitting(false);
     setName('');
+    setOrganisation('');
     setEmail('');
     setPhone('');
-    setProjectType(PROJECT_TYPES[0]);
     setDescription('');
-    setErrors({});
-    setSubmittedRecord(null);
-    setWhatsappNotice(null);
+    onQuickEnquirySuccess(saved);
   };
 
-  const hasConfirmedPhone = !companyConfig.phoneDisplay.startsWith('[');
-  const hasConfirmedEmail = !companyConfig.emailDisplay.startsWith('[');
+  const whatsappDirectUrl = buildWhatsAppEnquiryUrl(companyConfig.whatsappNumber, {
+    name: name.trim(),
+    organisation: organisation.trim(),
+    projectType,
+    description: description.trim(),
+  });
 
   return (
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="py-20 lg:py-28 bg-[#0D0D0F] text-[#FAF7F2] bg-slatted-pattern"
+      className="py-20 sm:py-28 bg-[#0D0D0F] text-[#FAF7F2] bg-slatted-pattern border-t border-white/10"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="max-w-3xl mb-14 space-y-3">
-          <span className="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#C59B6D] block">
-            Contact &amp; Project Enquiries
-          </span>
+        {/* Section Header */}
+        <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C59B6D]/12 text-[#C59B6D] border border-[#C59B6D]/30 text-xs font-mono-tech font-semibold uppercase tracking-[0.18em]">
+            <Phone className="w-3.5 h-3.5" />
+            <span>Direct Joinery &amp; Shopfitting Desk</span>
+          </div>
+
           <h2
             id="contact-heading"
             className="font-display text-3xl sm:text-5xl font-semibold text-[#FAF7F2] leading-[1.08]"
           >
-            Start Your Custom{' '}
-            <span className="italic font-medium text-[#D8B48A]">Carpentry &amp; Fit-Out Brief.</span>
+            Contact Our{' '}
+            <span className="italic font-medium text-[#D8B48A]">Gauteng Workshop &amp; Team.</span>
           </h2>
-          <p className="text-sm sm:text-base text-[#FAF7F2]/70 leading-relaxed">
-            Share your residential, hospitality, or commercial project details below to request a tailored quotation or site consultation.
+
+          <p className="text-sm sm:text-base text-[#FAF7F2]/70 leading-relaxed max-w-2xl mx-auto">
+            Schedule an on-site laser measurement, request an itemized Bill of Quantities quotation, or share site drawings directly with our Lyndhurst, Johannesburg estimators.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left Column: Configurable Direct Channels (5 Columns) */}
-          <div className="lg:col-span-5 space-y-4">
-            {/* WhatsApp Direct Card */}
-            <div className="p-6 rounded-2xl bg-[#151619] border border-emerald-500/30 space-y-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400">
-                    <MessageCircle className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.16em] text-emerald-400">
-                      Instant WhatsApp Channel
-                    </p>
-                    <h3 className="font-display text-2xl font-semibold text-[#FAF7F2]">
-                      WhatsApp Project Desk
-                    </h3>
-                  </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Left Column: Canonical Company Contact Cards (5 Columns) */}
+          <div className="lg:col-span-5 space-y-4 flex flex-col justify-between">
+            {/* Landline & Direct Call Numbers */}
+            <div className="p-6 bg-[#151619] rounded-2xl border border-white/10 hover:border-[#C59B6D] transition-all duration-300 flex items-start gap-4 group">
+              <div className="w-12 h-12 rounded-xl bg-[#0D0D0F] border border-[#C59B6D]/35 text-[#C59B6D] flex items-center justify-center group-hover:bg-[#C59B6D] group-hover:text-[#0D0D0F] transition-all shrink-0">
+                <Phone className="w-5 h-5" />
+              </div>
+              <div className="space-y-1.5 flex-1">
+                <div className="text-[11px] font-mono-tech font-semibold uppercase tracking-wider text-[#FAF7F2]/50">
+                  Landline &amp; Direct Call Numbers
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <a
+                    href={`tel:${companyConfig.telephone.replace(/\s+/g, '')}`}
+                    className="text-lg sm:text-xl font-extrabold text-[#FAF7F2] hover:text-[#C59B6D] transition-colors"
+                    title="Call Landline"
+                  >
+                    {companyConfig.telephone}
+                  </a>
+                  <span className="text-white/25">•</span>
+                  <a
+                    href={`tel:${companyConfig.emergencyHotline.replace(/\s+/g, '')}`}
+                    className="text-lg sm:text-xl font-extrabold text-[#D8B48A] hover:text-[#FAF7F2] transition-colors"
+                    title="Call Mobile Desk"
+                  >
+                    {companyConfig.emergencyHotline}
+                  </a>
+                </div>
+                <div className="text-xs text-[#FAF7F2]/55">
+                  Landline (011) &amp; direct mobile call line for estimations &amp; site visits
                 </div>
               </div>
+            </div>
 
-              <p className="text-xs sm:text-sm text-[#FAF7F2]/75 leading-relaxed">
-                Send site photographs, architectural drawings, or counter dimensions directly via WhatsApp for rapid scoping.
-              </p>
+            {/* WhatsApp & Mobile Dispatch Hotline */}
+            <a
+              href={whatsappDirectUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-6 bg-[#151619] rounded-2xl border border-white/10 hover:border-emerald-500 transition-all duration-300 flex items-start gap-4 group"
+            >
+              <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center group-hover:bg-emerald-500 transition-all shrink-0">
+                <MessageSquare className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-[11px] font-mono-tech font-semibold uppercase tracking-wider text-emerald-400">
+                  WhatsApp &amp; Site Enquiries Hotline
+                </div>
+                <div className="text-xl font-extrabold text-[#FAF7F2] group-hover:text-emerald-400 transition-colors mt-0.5">
+                  {companyConfig.emergencyHotline}
+                </div>
+                <div className="text-xs text-[#FAF7F2]/55 mt-1">
+                  Instant site photo sharing, drawings &amp; rapid quotes
+                </div>
+              </div>
+            </a>
+
+            {/* Official Email */}
+            <a
+              href={`mailto:${companyConfig.email}`}
+              className="p-6 bg-[#151619] rounded-2xl border border-white/10 hover:border-[#C59B6D] transition-all duration-300 flex items-start gap-4 group"
+            >
+              <div className="w-12 h-12 rounded-xl bg-[#0D0D0F] border border-[#C59B6D]/35 text-[#C59B6D] flex items-center justify-center group-hover:bg-[#C59B6D] group-hover:text-[#0D0D0F] transition-all shrink-0">
+                <Mail className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-[11px] font-mono-tech font-semibold uppercase tracking-wider text-[#FAF7F2]/50">
+                  Official Tender &amp; Email Inquiries
+                </div>
+                <div className="text-base sm:text-lg font-bold text-[#FAF7F2] group-hover:text-[#C59B6D] transition-colors mt-0.5 break-all">
+                  {companyConfig.email}
+                </div>
+                <div className="text-xs text-[#FAF7F2]/55 mt-1">
+                  Formal RFPs, architectural floorplans &amp; BOQ specs
+                </div>
+              </div>
+            </a>
+
+            {/* Physical Workshop & Office */}
+            <a
+              href={companyConfig.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-6 bg-[#151619] rounded-2xl border border-white/10 hover:border-[#C59B6D]/60 transition-all flex items-start gap-4 group"
+            >
+              <div className="w-12 h-12 rounded-xl bg-[#0D0D0F] border border-[#C59B6D]/35 text-[#C59B6D] flex items-center justify-center shrink-0">
+                <MapPin className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-[11px] font-mono-tech font-semibold uppercase tracking-wider text-[#FAF7F2]/50">
+                  Physical Workshop &amp; Office
+                </div>
+                <div className="text-sm font-bold text-[#FAF7F2] group-hover:text-[#C59B6D] transition-colors mt-0.5 leading-snug">
+                  {companyConfig.physicalAddress}
+                </div>
+                <div className="text-xs text-[#FAF7F2]/55 mt-1.5 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[#C59B6D]" />
+                  <span>Mon – Fri: 07:30 – 17:00 | Gauteng &amp; National</span>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          {/* Right Column: Validated Quick Enquiry Form + 4-Step Commercial Wizard Trigger (7 Columns) */}
+          <div className="lg:col-span-7 bg-[#151619] rounded-3xl p-6 sm:p-10 border border-white/12 shadow-2xl flex flex-col justify-between space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+              <div>
+                <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#C59B6D]">
+                  Direct Quotation Intake
+                </span>
+                <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#FAF7F2] mt-0.5">
+                  Submit Project Brief Online
+                </h3>
+              </div>
 
               <button
                 type="button"
-                onClick={handleWhatsAppEnquiry}
-                className="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                onClick={() => onOpenQuoteWizard(projectType)}
+                className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C59B6D]/15 hover:bg-[#C59B6D] text-[#C59B6D] hover:text-[#0D0D0F] border border-[#C59B6D]/40 text-xs font-bold uppercase tracking-[0.1em] transition-all cursor-pointer"
               >
-                <MessageCircle className="w-4 h-4" />
-                <span>
-                  {companyConfig.whatsappNumber
-                    ? `WhatsApp Enquiry (+${companyConfig.whatsappNumber})`
-                    : 'WhatsApp Enquiry (Configurable)'}
-                </span>
+                <FileCheck className="w-4 h-4" />
+                <span>4-Step Commercial BOQ Wizard</span>
               </button>
-
-              {whatsappNotice && (
-                <div
-                  role="status"
-                  className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 space-y-2"
-                >
-                  <p>{whatsappNotice}</p>
-                  <button
-                    type="button"
-                    onClick={onOpenConfig}
-                    className="inline-flex items-center gap-1.5 font-semibold text-[#C59B6D] underline cursor-pointer"
-                  >
-                    <SlidersHorizontal className="w-3.5 h-3.5" />
-                    <span>Configure Official Contact Details</span>
-                  </button>
-                </div>
-              )}
             </div>
 
-            {/* Configurable Company Contact Details Cards */}
-            <div className="p-6 rounded-2xl bg-[#151619] border border-white/10 space-y-5">
-              <div className="flex items-center justify-between border-b border-white/8 pb-3.5">
-                <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#C59B6D]">
-                  Company Contact Details
-                </span>
-                <button
-                  type="button"
-                  onClick={onOpenConfig}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FAF7F2]/70 hover:text-[#C59B6D] transition-colors cursor-pointer"
-                >
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
-                  <span>Configure</span>
-                </button>
+            {error && (
+              <div
+                role="alert"
+                className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/35 text-xs text-rose-300 flex items-center gap-2"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+                <span>{error}</span>
               </div>
+            )}
 
-              <div className="space-y-4">
-                <div className="flex items-start gap-3.5">
-                  <Phone className="w-4 h-4 text-[#C59B6D] shrink-0 mt-1" />
-                  <div>
-                    <p className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#FAF7F2]/50">
-                      Telephone
-                    </p>
-                    {hasConfirmedPhone ? (
-                      <a
-                        href={`tel:${companyConfig.phoneDisplay.replace(/\s+/g, '')}`}
-                        className="text-sm font-semibold text-[#FAF7F2] hover:text-[#C59B6D]"
-                      >
-                        {companyConfig.phoneDisplay}
-                      </a>
-                    ) : (
-                      <p className="text-xs font-mono-tech text-[#FAF7F2]/65">
-                        {companyConfig.phoneDisplay}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <Mail className="w-4 h-4 text-[#C59B6D] shrink-0 mt-1" />
-                  <div>
-                    <p className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#FAF7F2]/50">
-                      Email Enquiries
-                    </p>
-                    {hasConfirmedEmail ? (
-                      <a
-                        href={`mailto:${companyConfig.emailDisplay}`}
-                        className="text-sm font-semibold text-[#FAF7F2] hover:text-[#C59B6D] break-all"
-                      >
-                        {companyConfig.emailDisplay}
-                      </a>
-                    ) : (
-                      <p className="text-xs font-mono-tech text-[#FAF7F2]/65">
-                        {companyConfig.emailDisplay}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <MapPin className="w-4 h-4 text-[#C59B6D] shrink-0 mt-1" />
-                  <div>
-                    <p className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#FAF7F2]/50">
-                      Workshop &amp; Showroom
-                    </p>
-                    <p className="text-xs font-mono-tech text-[#FAF7F2]/65">
-                      {companyConfig.workshopLocation}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <Clock className="w-4 h-4 text-[#C59B6D] shrink-0 mt-1" />
-                  <div>
-                    <p className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#FAF7F2]/50">
-                      Operating Hours
-                    </p>
-                    <p className="text-xs text-[#FAF7F2]/75">{companyConfig.operatingHours}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Validated Project Enquiry Form (7 Columns) */}
-          <div className="lg:col-span-7 p-6 sm:p-10 rounded-2xl bg-[#151619] border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
-            {submittedRecord ? (
-              <div className="py-6 space-y-6" role="status" aria-live="polite">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
-                  <CheckCircle2 className="w-7 h-7" />
-                </div>
-
-                <div className="space-y-2">
-                  <span className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#C59B6D]">
-                    Enquiry Logged • Ref {submittedRecord.referenceCode}
-                  </span>
-                  <h3 className="font-display text-3xl sm:text-4xl font-semibold text-[#FAF7F2]">
-                    Thank You, {submittedRecord.name}.
-                  </h3>
-                  <p className="text-sm text-[#FAF7F2]/75 leading-relaxed max-w-xl">
-                    Your enquiry for <strong className="text-[#FAF7F2]">{submittedRecord.projectType}</strong> has been prepared and saved under reference{' '}
-                    <span className="font-mono-tech text-[#D8B48A]">{submittedRecord.referenceCode}</span>. You can also forward this brief directly via WhatsApp or email below.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-1.5 text-xs text-[#FAF7F2]/75">
-                  <p>
-                    <span className="text-[#FAF7F2]/50">Contact:</span> {submittedRecord.email} • {submittedRecord.phone}
-                  </p>
-                  <p>
-                    <span className="text-[#FAF7F2]/50">Project Summary:</span> {submittedRecord.description}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={handleWhatsAppEnquiry}
-                    className="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors cursor-pointer"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Send Reference via WhatsApp</span>
-                  </button>
-
-                  {hasConfirmedEmail && (
-                    <a
-                      href={`mailto:${companyConfig.emailDisplay}?subject=${encodeURIComponent(
-                        `Afri Fitters Enquiry [${submittedRecord.referenceCode}] - ${submittedRecord.projectType}`
-                      )}&body=${encodeURIComponent(
-                        `Name: ${submittedRecord.name}\nPhone: ${submittedRecord.phone}\nEmail: ${submittedRecord.email}\nProject Type: ${submittedRecord.projectType}\n\nProject Description:\n${submittedRecord.description}`
-                      )}`}
-                      className="px-6 py-3.5 rounded-xl bg-[#C59B6D] hover:bg-[#D5B084] text-[#0D0D0F] text-xs font-bold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors"
-                    >
-                      <Mail className="w-4 h-4" />
-                      <span>Open in Email Client</span>
-                    </a>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={resetForm}
-                    className="px-5 py-3.5 rounded-xl bg-white/6 hover:bg-white/12 border border-white/15 text-[#FAF7F2]/80 text-xs font-semibold uppercase tracking-[0.12em] inline-flex items-center gap-2 transition-colors cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Submit Another Enquiry</span>
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  {/* Name */}
-                  <div>
-                    <label
-                      htmlFor="enquiry-name"
-                      className="block font-mono-tech text-[11px] uppercase tracking-[0.15em] text-[#FAF7F2]/80 mb-2"
-                    >
-                      Full Name / Company *
-                    </label>
-                    <input
-                      id="enquiry-name"
-                      name="name"
-                      type="text"
-                      value={name}
-                      onChange={(e) => {
-                        setName(e.target.value);
-                        if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
-                      }}
-                      placeholder="e.g. Thabo Mokoena / Horizon Hospitality"
-                      aria-invalid={Boolean(errors.name)}
-                      aria-describedby={errors.name ? 'error-name' : undefined}
-                      className={`w-full px-4 py-3.5 rounded-xl bg-[#0D0D0F] border text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D] transition-colors ${
-                        errors.name ? 'border-rose-500/80' : 'border-white/15'
-                      }`}
-                    />
-                    {errors.name && (
-                      <p id="error-name" role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-400">
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                        <span>{errors.name}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Email */}
-                  <div>
-                    <label
-                      htmlFor="enquiry-email"
-                      className="block font-mono-tech text-[11px] uppercase tracking-[0.15em] text-[#FAF7F2]/80 mb-2"
-                    >
-                      Email Address *
-                    </label>
-                    <input
-                      id="enquiry-email"
-                      name="email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
-                      }}
-                      placeholder="name@company.co.za"
-                      aria-invalid={Boolean(errors.email)}
-                      aria-describedby={errors.email ? 'error-email' : undefined}
-                      className={`w-full px-4 py-3.5 rounded-xl bg-[#0D0D0F] border text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D] transition-colors ${
-                        errors.email ? 'border-rose-500/80' : 'border-white/15'
-                      }`}
-                    />
-                    {errors.email && (
-                      <p id="error-email" role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-400">
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                        <span>{errors.email}</span>
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  {/* Phone */}
-                  <div>
-                    <label
-                      htmlFor="enquiry-phone"
-                      className="block font-mono-tech text-[11px] uppercase tracking-[0.15em] text-[#FAF7F2]/80 mb-2"
-                    >
-                      Phone Number *
-                    </label>
-                    <input
-                      id="enquiry-phone"
-                      name="phone"
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => {
-                        setPhone(e.target.value);
-                        if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
-                      }}
-                      placeholder="+27 82 000 0000"
-                      aria-invalid={Boolean(errors.phone)}
-                      aria-describedby={errors.phone ? 'error-phone' : undefined}
-                      className={`w-full px-4 py-3.5 rounded-xl bg-[#0D0D0F] border text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D] transition-colors ${
-                        errors.phone ? 'border-rose-500/80' : 'border-white/15'
-                      }`}
-                    />
-                    {errors.phone && (
-                      <p id="error-phone" role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-400">
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                        <span>{errors.phone}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Type of Project */}
-                  <div>
-                    <label
-                      htmlFor="enquiry-project-type"
-                      className="block font-mono-tech text-[11px] uppercase tracking-[0.15em] text-[#FAF7F2]/80 mb-2"
-                    >
-                      Type of Project *
-                    </label>
-                    <select
-                      id="enquiry-project-type"
-                      name="projectType"
-                      value={projectType}
-                      onChange={(e) => setProjectType(e.target.value)}
-                      className="w-full px-4 py-3.5 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] focus:outline-none focus:border-[#C59B6D] transition-colors"
-                    >
-                      {PROJECT_TYPES.map((type) => (
-                        <option key={type} value={type} className="bg-[#151619] text-[#FAF7F2]">
-                          {type}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Project Description */}
+            <form onSubmit={handleQuickSubmit} noValidate className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label
-                    htmlFor="enquiry-description"
-                    className="block font-mono-tech text-[11px] uppercase tracking-[0.15em] text-[#FAF7F2]/80 mb-2"
+                    htmlFor="contact-name"
+                    className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2]/75 mb-1.5"
                   >
-                    Project Description *
+                    Full Name *
                   </label>
-                  <textarea
-                    id="enquiry-description"
-                    name="description"
-                    rows={4}
-                    value={description}
-                    onChange={(e) => {
-                      setDescription(e.target.value);
-                      if (errors.description) setErrors((prev) => ({ ...prev, description: undefined }));
-                    }}
-                    placeholder="Tell us about your space, required cabinetry or counters, preferred finishes (timber, stone, glass, LED lighting), and target timeline..."
-                    aria-invalid={Boolean(errors.description)}
-                    aria-describedby={errors.description ? 'error-description' : undefined}
-                    className={`w-full px-4 py-3.5 rounded-xl bg-[#0D0D0F] border text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D] transition-colors resize-y ${
-                      errors.description ? 'border-rose-500/80' : 'border-white/15'
-                    }`}
+                  <input
+                    id="contact-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Andries Leemisa"
+                    className="w-full px-4 py-3 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D]"
                   />
-                  {errors.description && (
-                    <p id="error-description" role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-400">
-                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                      <span>{errors.description}</span>
-                    </p>
-                  )}
                 </div>
 
-                {/* Submit & WhatsApp Action Row */}
-                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="flex-1 py-4 px-7 rounded-xl bg-[#C59B6D] hover:bg-[#D5B084] disabled:opacity-60 text-[#0D0D0F] text-xs font-bold uppercase tracking-[0.15em] flex items-center justify-center gap-2.5 transition-all shadow-[0_10px_28px_rgba(197,155,109,0.28)] cursor-pointer"
+                <div>
+                  <label
+                    htmlFor="contact-org"
+                    className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2]/75 mb-1.5"
                   >
-                    <Send className="w-4 h-4" />
-                    <span>{isSubmitting ? 'Submitting Enquiry...' : 'Submit Enquiry'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleWhatsAppEnquiry}
-                    className="py-4 px-6 rounded-xl bg-white/[0.05] hover:bg-emerald-600/20 border border-white/15 hover:border-emerald-500/50 text-[#FAF7F2] hover:text-emerald-300 text-xs font-semibold uppercase tracking-[0.13em] flex items-center justify-center gap-2 transition-all cursor-pointer"
-                  >
-                    <MessageCircle className="w-4 h-4 text-emerald-400" />
-                    <span>Enquire via WhatsApp</span>
-                  </button>
+                    Company / Property (Optional)
+                  </label>
+                  <input
+                    id="contact-org"
+                    type="text"
+                    value={organisation}
+                    onChange={(e) => setOrganisation(e.target.value)}
+                    placeholder="e.g. Sandton Hospitality Group"
+                    className="w-full px-4 py-3 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D]"
+                  />
                 </div>
-              </form>
-            )}
+
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2]/75 mb-1.5"
+                  >
+                    Email Address *
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="client@company.co.za"
+                    className="w-full px-4 py-3 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-phone"
+                    className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2]/75 mb-1.5"
+                  >
+                    Phone / Mobile Number *
+                  </label>
+                  <input
+                    id="contact-phone"
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="083 432 8394"
+                    className="w-full px-4 py-3 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-type"
+                  className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2]/75 mb-1.5"
+                >
+                  Type of Project *
+                </label>
+                <select
+                  id="contact-type"
+                  value={projectType}
+                  onChange={(e) => setProjectType(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] focus:outline-none focus:border-[#C59B6D]"
+                >
+                  {PROJECT_TYPES.map((pt) => (
+                    <option key={pt} value={pt} className="bg-[#151619]">
+                      {pt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-desc"
+                  className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2]/75 mb-1.5"
+                >
+                  Project Description *
+                </label>
+                <textarea
+                  id="contact-desc"
+                  rows={3}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Describe your required counters, cabinetry, shopfitting scope, preferred wood/stone finishes, and location..."
+                  className="w-full px-4 py-3 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D] resize-y"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#FAF7F2]/75 pt-1">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>POPIA Compliant Commercial Intake</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#C59B6D] shrink-0" />
+                  <span>24-Hour Gauteng Quotation Turnaround</span>
+                </div>
+              </div>
+
+              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex-1 py-4 px-7 bg-gradient-to-r from-[#C59B6D] to-[#D8B48A] hover:from-[#D8B48A] hover:to-[#C59B6D] text-[#0D0D0F] font-extrabold text-xs sm:text-sm uppercase tracking-[0.14em] rounded-xl shadow-xl transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>{isSubmitting ? 'Registering Enquiry...' : 'Submit Project Enquiry'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <a
+                  href={whatsappDirectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-4 px-5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 border border-emerald-500/45 text-emerald-300 hover:text-white font-bold text-xs uppercase tracking-[0.12em] flex items-center justify-center gap-2 transition-all"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>WhatsApp Us</span>
+                </a>
+              </div>
+            </form>
           </div>
         </div>
       </div>

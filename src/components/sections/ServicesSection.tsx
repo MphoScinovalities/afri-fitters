@@ -86,6 +86,13 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                       </li>
                     ))}
                   </ul>
+
+                  <div className="pt-2.5 text-[11px] text-[#D8B48A]/90 font-medium">
+                    <span className="uppercase font-mono-tech tracking-wider text-[#FAF7F2]/45 mr-1.5">
+                      Ideal for:
+                    </span>
+                    {service.bestFor}
+                  </div>
                 </div>
 
                 {/* Interactive Card Actions */}
