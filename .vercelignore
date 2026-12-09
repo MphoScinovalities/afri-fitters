@@ -1,0 +1,7 @@
+# Exclude local raw source masters and maintenance scripts from Vercel uploads
+assets/
+scripts/
+README.md
+.env
+.env.*
+!.env.example

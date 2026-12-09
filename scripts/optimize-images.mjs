@@ -1,18 +1,19 @@
 import { createRequire } from 'module';
+import { fileURLToPath } from 'url';
 import fs from 'fs';
 import path from 'path';
 
 const require = createRequire(import.meta.url);
-let sharp;
-try {
-  sharp = require('sharp');
-} catch {
-  sharp = require('c:/Users/mphod/Desktop/Git/ventaxis-solutions/node_modules/sharp');
-}
+const sharp = require('sharp');
 
-const SRC_ARCHIVE = 'c:/Users/mphod/Desktop/Afrismme/afri fitters';
-const SRC_RETOUCHED = 'c:/Users/mphod/Desktop/Git/afri-fitters/assets/retouched_masters';
-const OUT_ROOT = 'c:/Users/mphod/Desktop/Git/afri-fitters/public/images';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+
+const SRC_ARCHIVE =
+  process.env.AFRI_SOURCE_ARCHIVE || path.join(PROJECT_ROOT, 'assets', 'raw_archive');
+const SRC_RETOUCHED = path.join(PROJECT_ROOT, 'assets', 'retouched_masters');
+const OUT_ROOT = path.join(PROJECT_ROOT, 'public', 'images');
 
 /**
  * Edge-preserving 3x3 bilateral denoise + adaptive filmic tone recovery
