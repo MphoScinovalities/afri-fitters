@@ -1,48 +1,70 @@
-import React, { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import {
-  BookOpen,
-  Pause,
-  Play,
-  ArrowUpRight,
-  Sparkles,
-  Layers,
-} from 'lucide-react';
-import {
-  GSAP_BOTTOM_RAIL_ITEMS,
-  GSAP_TOP_RAIL_ITEMS,
-  MASTER_CATALOGUE_ITEMS,
-} from '../../data/catalogueData';
-import { CatalogueItem } from '../../types';
+'use client';
 
-interface GsapShowcaseSectionProps {
-  onOpenCataloguePage: (initialCategory?: CatalogueItem['category']) => void;
-  onInspectCatalogueItem: (item: CatalogueItem) => void;
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Pause, Play, BookOpen } from 'lucide-react';
+import { MASTER_CATALOGUE_ITEMS } from '@/data/catalogueData';
+import { Button } from '@/components/ui/Button';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
 }
 
-export const GsapShowcaseSection: React.FC<GsapShowcaseSectionProps> = ({
-  onOpenCataloguePage,
-  onInspectCatalogueItem,
-}) => {
+// Curated 16 pure-joinery plates with zero embedded wall posters/brand text
+const CLEAN_TOP_CODES = [
+  'CAT-011',
+  'CAT-012',
+  'CAT-019',
+  'CAT-020',
+  'CAT-021',
+  'CAT-024',
+  'CAT-026',
+  'CAT-028',
+];
+
+const CLEAN_BOTTOM_CODES = [
+  'CAT-032',
+  'CAT-034',
+  'CAT-041',
+  'CAT-042',
+  'CAT-056',
+  'CAT-058',
+  'CAT-066',
+  'CAT-068',
+];
+
+/**
+ * CINEMATIC GSAP ANIMATION #6:
+ * Dual-Rail Velocity-Reactive Infinite Architectural Filmstrip.
+ * STRICT RULE: ZERO WRITING ON ANY PICTURE — Captions sit in a clean bar strictly below each image!
+ */
+export function GsapShowcaseSection() {
   const containerRef = useRef<HTMLElement>(null);
   const topTrackRef = useRef<HTMLDivElement>(null);
   const bottomTrackRef = useRef<HTMLDivElement>(null);
   const topTweenRef = useRef<gsap.core.Tween | null>(null);
   const bottomTweenRef = useRef<gsap.core.Tween | null>(null);
+  const isPausedRef = useRef(false);
 
   const [isPaused, setIsPaused] = useState(false);
 
+  const topItems = MASTER_CATALOGUE_ITEMS.filter((i) => CLEAN_TOP_CODES.includes(i.code));
+  const bottomItems = MASTER_CATALOGUE_ITEMS.filter((i) =>
+    CLEAN_BOTTOM_CODES.includes(i.code)
+  );
+
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
+    if (typeof window === 'undefined' || !containerRef.current) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
       if (topTrackRef.current) {
         topTweenRef.current = gsap.to(topTrackRef.current, {
           xPercent: -50,
-          duration: 46,
+          duration: 48,
           ease: 'none',
           repeat: -1,
         });
@@ -52,11 +74,48 @@ export const GsapShowcaseSection: React.FC<GsapShowcaseSectionProps> = ({
         gsap.set(bottomTrackRef.current, { xPercent: -50 });
         bottomTweenRef.current = gsap.to(bottomTrackRef.current, {
           xPercent: 0,
-          duration: 52,
+          duration: 54,
           ease: 'none',
           repeat: -1,
         });
       }
+
+      // Velocity-reactive subtle momentum boost as user scrolls past
+      ScrollTrigger.create({
+        trigger: containerRef.current,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: (self) => {
+          if (isPausedRef.current) return;
+          const velocityBoost = Math.min(2.4, 1 + Math.abs(self.getVelocity()) / 1800);
+          if (topTweenRef.current) {
+            gsap.to(topTweenRef.current, {
+              timeScale: velocityBoost,
+              duration: 0.25,
+              overwrite: 'auto',
+            });
+            gsap.to(topTweenRef.current, {
+              timeScale: 1,
+              duration: 0.7,
+              delay: 0.25,
+              overwrite: 'auto',
+            });
+          }
+          if (bottomTweenRef.current) {
+            gsap.to(bottomTweenRef.current, {
+              timeScale: velocityBoost,
+              duration: 0.25,
+              overwrite: 'auto',
+            });
+            gsap.to(bottomTweenRef.current, {
+              timeScale: 1,
+              duration: 0.7,
+              delay: 0.25,
+              overwrite: 'auto',
+            });
+          }
+        },
+      });
     }, containerRef);
 
     return () => ctx.revert();
@@ -65,59 +124,53 @@ export const GsapShowcaseSection: React.FC<GsapShowcaseSectionProps> = ({
   const syncPlayState = (shouldPause: boolean) => {
     const targetScale = shouldPause ? 0 : 1;
     if (topTweenRef.current) {
-      gsap.to(topTweenRef.current, { timeScale: targetScale, duration: 0.45 });
+      gsap.to(topTweenRef.current, { timeScale: targetScale, duration: 0.4 });
     }
     if (bottomTweenRef.current) {
-      gsap.to(bottomTweenRef.current, { timeScale: targetScale, duration: 0.45 });
+      gsap.to(bottomTweenRef.current, { timeScale: targetScale, duration: 0.4 });
     }
   };
 
   const toggleManualPause = () => {
     setIsPaused((prev) => {
       const next = !prev;
+      isPausedRef.current = next;
       syncPlayState(next);
       return next;
     });
   };
 
-  // Duplicate arrays once for seamless infinite -50% GSAP loop
-  const topLoop = [...GSAP_TOP_RAIL_ITEMS, ...GSAP_TOP_RAIL_ITEMS];
-  const bottomLoop = [...GSAP_BOTTOM_RAIL_ITEMS, ...GSAP_BOTTOM_RAIL_ITEMS];
+  const topLoop = [...topItems, ...topItems];
+  const bottomLoop = [...bottomItems, ...bottomItems];
 
   return (
     <section
-      id="catalogue-showcase"
       ref={containerRef}
-      aria-labelledby="gsap-showcase-heading"
-      className="py-20 lg:py-26 bg-[#0B0B0D] text-[#FAF7F2] border-y border-white/10 overflow-hidden relative"
+      aria-labelledby="kinetic-gallery-heading"
+      className="py-20 sm:py-24 bg-charcoal-950 text-ivory-100 border-b border-bronze-500/30 overflow-hidden architectural-grid-dark"
     >
-      {/* Header & Catalogue CTA */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="max-w-2xl space-y-3.5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C59B6D]/15 border border-[#C59B6D]/40">
-              <Sparkles className="w-3.5 h-3.5 text-[#D8B48A]" />
-              <span className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D8B48A]">
-                Live Architectural Motion Gallery • {MASTER_CATALOGUE_ITEMS.length} Verified Installations
+          <div className="max-w-2xl space-y-3">
+            <div className="flex items-center gap-2.5">
+              <span className="w-5 h-[1.5px] bg-bronze-400 inline-block" />
+              <span className="font-mono text-xs uppercase tracking-[0.18em] font-bold text-bronze-300">
+                Architectural Joinery in Motion
               </span>
             </div>
 
             <h2
-              id="gsap-showcase-heading"
-              className="font-display text-3xl sm:text-5xl font-semibold text-[#FAF7F2] leading-[1.08]"
+              id="kinetic-gallery-heading"
+              className="text-3xl sm:text-4xl lg:text-[2.85rem] font-display font-bold text-ivory-50 leading-[1.08]"
             >
-              Craftsmanship in Motion.{' '}
-              <span className="italic font-medium text-[#D8B48A]">
-                Explore Our Master Catalogue.
+              Craftsmanship Gallery &amp;{' '}
+              <span className="italic font-semibold text-bronze-300">
+                93-Piece Master Catalogue.
               </span>
             </h2>
 
-            <p className="text-sm sm:text-base text-[#FAF7F2]/70 leading-relaxed">
-              Hover or click any installation below to inspect joinery details, or open our full{' '}
-              <strong className="text-[#FAF7F2]">
-                {MASTER_CATALOGUE_ITEMS.length}-piece Master Joinery &amp; Shopfitting Catalogue
-              </strong>{' '}
-              featuring every reception desk, kitchen, bar, cinema counter, locker wall, and bespoke cabinet.
+            <p className="text-sm sm:text-base text-ivory-200/75 leading-relaxed">
+              Every photograph is presented completely unobstructed so timber grain, stone mitres, and lighting lines speak for themselves. Open the full catalogue to inspect all 93 installations.
             </p>
           </div>
 
@@ -125,158 +178,109 @@ export const GsapShowcaseSection: React.FC<GsapShowcaseSectionProps> = ({
             <button
               type="button"
               onClick={toggleManualPause}
-              aria-label={isPaused ? 'Resume motion gallery' : 'Pause motion gallery'}
-              className="inline-flex items-center gap-2 px-4 py-3.5 rounded-xl bg-white/[0.06] hover:bg-white/12 border border-white/15 text-xs font-mono-tech font-bold uppercase tracking-[0.12em] text-[#FAF7F2] transition-colors cursor-pointer"
+              aria-label={isPaused ? 'Resume gallery motion' : 'Pause gallery motion'}
+              className="inline-flex items-center gap-2 px-4 py-3 rounded-sm bg-charcoal-900 hover:bg-charcoal-850 border border-bronze-400/40 text-xs font-mono font-bold uppercase tracking-wider text-ivory-100 transition-colors cursor-pointer"
             >
               {isPaused ? (
                 <>
-                  <Play className="w-3.5 h-3.5 text-[#D8B48A]" />
-                  <span>Resume Motion</span>
+                  <Play className="w-3.5 h-3.5 text-bronze-300" />
+                  <span>Resume</span>
                 </>
               ) : (
                 <>
-                  <Pause className="w-3.5 h-3.5 text-[#D8B48A]" />
-                  <span>Pause Motion</span>
+                  <Pause className="w-3.5 h-3.5 text-bronze-300" />
+                  <span>Pause</span>
                 </>
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => onOpenCataloguePage()}
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#C59B6D] to-[#D8B48A] hover:from-[#D8B48A] hover:to-[#C59B6D] text-[#0D0D0F] text-xs font-extrabold uppercase tracking-[0.14em] shadow-xl transition-all cursor-pointer"
+            <Button
+              variant="primary"
+              size="md"
+              withArrow
+              href="/catalogue"
+              icon={<BookOpen className="w-4 h-4" />}
             >
-              <BookOpen className="w-4 h-4" />
-              <span>Open Full Catalogue ({MASTER_CATALOGUE_ITEMS.length} Photos)</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
+              Open Full Catalogue (93)
+            </Button>
           </div>
         </div>
       </div>
 
-      {/* Dual-Rail GSAP Kinetic Filmstrips */}
+      {/* Dual Opposing GSAP Kinetic Rails — ZERO WRITING ON PICTURES! */}
       <div
-        className="space-y-5 select-none"
+        className="space-y-6 select-none"
         onMouseEnter={() => {
-          if (!isPaused) syncPlayState(true);
+          if (!isPausedRef.current) syncPlayState(true);
         }}
         onMouseLeave={() => {
-          if (!isPaused) syncPlayState(false);
+          if (!isPausedRef.current) syncPlayState(false);
         }}
       >
-        {/* Top GSAP Rail (Glides Left) */}
+        {/* Top Rail */}
         <div className="relative w-full overflow-hidden">
           <div ref={topTrackRef} className="flex w-max gap-5 px-2.5 will-change-transform">
             {topLoop.map((item, idx) => (
-              <article
+              <Link
                 key={`top-${item.id}-${idx}`}
-                onClick={() => onInspectCatalogueItem(item)}
-                className="group relative w-[300px] sm:w-[370px] h-[230px] sm:h-[265px] rounded-2xl overflow-hidden bg-[#16181D] border border-white/12 hover:border-[#C59B6D] transition-all duration-300 shrink-0 cursor-pointer shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
+                href={`/catalogue?code=${item.code}`}
+                className="group w-[290px] sm:w-[350px] bg-charcoal-900 border border-charcoal-750 hover:border-bronze-400 rounded-sm overflow-hidden shrink-0 transition-colors"
               >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-108"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
-
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-md border border-[#C59B6D]/45 font-mono-tech text-[11px] font-bold text-[#D8B48A]">
+                {/* 100% Pure Picture Frame — Zero Overlaid Text */}
+                <div className="aspect-[16/11] w-full overflow-hidden bg-charcoal-950">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+                {/* Separate Caption Strip Below the Image */}
+                <div className="p-3.5 border-t border-charcoal-800 flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-ivory-100 truncate group-hover:text-bronze-300 transition-colors">
+                    {item.title}
+                  </span>
+                  <span className="font-mono text-[11px] font-bold text-bronze-400 shrink-0">
                     {item.code}
                   </span>
-                  <span className="px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-md border border-white/15 text-[10px] font-semibold uppercase tracking-wider text-[#FAF7F2]/85">
-                    {item.category.replace(' Projects', '')}
-                  </span>
                 </div>
-
-                <div className="absolute bottom-3.5 left-4 right-4">
-                  <h3 className="font-display text-lg sm:text-xl font-semibold text-[#FAF7F2] leading-snug line-clamp-2 group-hover:text-[#D8B48A] transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="text-[11px] font-mono-tech text-[#FAF7F2]/65 mt-1 truncate">
-                    {item.materials.join(' • ')}
-                  </p>
-                </div>
-              </article>
+              </Link>
             ))}
           </div>
         </div>
 
-        {/* Bottom GSAP Rail (Glides Right) */}
+        {/* Bottom Rail */}
         <div className="relative w-full overflow-hidden">
           <div ref={bottomTrackRef} className="flex w-max gap-5 px-2.5 will-change-transform">
             {bottomLoop.map((item, idx) => (
-              <article
+              <Link
                 key={`bottom-${item.id}-${idx}`}
-                onClick={() => onInspectCatalogueItem(item)}
-                className="group relative w-[300px] sm:w-[370px] h-[230px] sm:h-[265px] rounded-2xl overflow-hidden bg-[#16181D] border border-white/12 hover:border-[#C59B6D] transition-all duration-300 shrink-0 cursor-pointer shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
+                href={`/catalogue?code=${item.code}`}
+                className="group w-[290px] sm:w-[350px] bg-charcoal-900 border border-charcoal-750 hover:border-bronze-400 rounded-sm overflow-hidden shrink-0 transition-colors"
               >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-108"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
-
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-md border border-[#C59B6D]/45 font-mono-tech text-[11px] font-bold text-[#D8B48A]">
+                {/* 100% Pure Picture Frame — Zero Overlaid Text */}
+                <div className="aspect-[16/11] w-full overflow-hidden bg-charcoal-950">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+                {/* Separate Caption Strip Below the Image */}
+                <div className="p-3.5 border-t border-charcoal-800 flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-ivory-100 truncate group-hover:text-bronze-300 transition-colors">
+                    {item.title}
+                  </span>
+                  <span className="font-mono text-[11px] font-bold text-bronze-400 shrink-0">
                     {item.code}
                   </span>
-                  <span className="px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-md border border-white/15 text-[10px] font-semibold uppercase tracking-wider text-[#FAF7F2]/85">
-                    {item.category.replace(' Projects', '')}
-                  </span>
                 </div>
-
-                <div className="absolute bottom-3.5 left-4 right-4">
-                  <h3 className="font-display text-lg sm:text-xl font-semibold text-[#FAF7F2] leading-snug line-clamp-2 group-hover:text-[#D8B48A] transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="text-[11px] font-mono-tech text-[#FAF7F2]/65 mt-1 truncate">
-                    {item.materials.join(' • ')}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Quick Category Jump Bar into Full Catalogue Page */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
-        <div className="p-5 sm:p-6 rounded-2xl bg-[#15161A] border border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Layers className="w-5 h-5 text-[#C59B6D] shrink-0" />
-            <span className="text-xs sm:text-sm text-[#FAF7F2]/85">
-              Jump directly to a division inside our{' '}
-              <strong className="text-[#D8B48A]">93-Photo Master Catalogue Page</strong>:
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {(
-              [
-                'Reception Areas',
-                'Hospitality Projects',
-                'Shopping Centre Projects',
-                'Retail Installations',
-                'Residential Projects',
-                'Custom Cabinetry',
-              ] as CatalogueItem['category'][]
-            ).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => onOpenCataloguePage(cat)}
-                className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-[#C59B6D] text-[#FAF7F2]/85 hover:text-[#0D0D0F] border border-white/12 hover:border-[#C59B6D] text-[11px] font-semibold transition-all cursor-pointer"
-              >
-                {cat.replace(' Projects', '')}
-              </button>
+              </Link>
             ))}
           </div>
         </div>
       </div>
     </section>
   );
-};
+}

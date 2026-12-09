@@ -1,144 +1,230 @@
-import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { FEATURED_HIGHLIGHTS } from '../../data/afriFittersData';
-import { PortfolioCategory } from '../../types';
+'use client';
 
-interface FeaturedProjectsSectionProps {
-  onSelectCategory: (category: PortfolioCategory) => void;
-  onEnquireTopic: (projectType: string, contextTitle: string) => void;
+import React, { useEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { SectionHeading } from '@/components/ui/SectionHeading';
+import { useQuoteModal } from '@/components/layout/PageShell';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
 }
 
-export const FeaturedProjectsSection: React.FC<FeaturedProjectsSectionProps> = ({
-  onSelectCategory,
-  onEnquireTopic,
-}) => {
-  const [primary, ...secondary] = FEATURED_HIGHLIGHTS;
+const EXHIBITION_PLATES = [
+  {
+    number: '01',
+    code: 'CAT-039',
+    category: 'Reception Areas',
+    title: 'Split-Level Curved Fluted Oak & Quartz Reception Workstation',
+    image: '/images/featured/featured-curved-fluted-desk.webp',
+    materials: 'Solid Oak Vertical Slats • Veined Quartz Riser • Concealed Cable Tray',
+    summary:
+      'Ergonomic front-of-house reception counter combining tight-radius fluted hardwood joinery with a mitered stone transaction counter and lockable under-desk storage.',
+  },
+  {
+    number: '02',
+    code: 'CAT-049',
+    category: 'Hospitality Projects',
+    title: 'Curved Restaurant Banquettes & Diagonal Timber Feature Walls',
+    image: '/images/featured/featured-hospitality-banquettes.webp',
+    materials: 'Hardwood Booth Subframes • Contract Upholstery • Diagonal Wall Battens',
+    summary:
+      'Full-floor dining installation integrating custom curved booth seating, ceiling latticework, and acoustic diagonal timber wall panelling.',
+  },
+  {
+    number: '03',
+    code: 'CAT-030',
+    category: 'Custom Cabinetry',
+    title: 'Faceted Acoustic Boardroom Media Wall & Beverage Credenza',
+    image: '/images/featured/featured-boardroom-wall.webp',
+    materials: 'Geometric Bevelled Acoustic Panels • Flush Screen Recess • Matte Credenza',
+    summary:
+      'Executive conference wall engineered with precision bevelled acoustic panels, flush display integration, and coordinated storage cabinetry.',
+  },
+  {
+    number: '04',
+    code: 'CAT-080',
+    category: 'Reception Areas',
+    title: 'Dark Walnut Corporate Front Desk & Six-Bay Glass Wall Vitrines',
+    image: '/images/portfolio/rec-glass-display-lobby.webp',
+    materials: 'Dark Walnut Architectural Veneer • Honed Stone Cap • Tempered Glass',
+    summary:
+      'Tailored lobby suite pairing a full-span walnut reception counter with wall-mounted six-door framed glass display cabinetry.',
+  },
+  {
+    number: '05',
+    code: 'CAT-064',
+    category: 'Retail Installations',
+    title: 'Refrigerated Glass Vitrine & Diagonal Bleached-Oak Counter',
+    image: '/images/portfolio/retail-gelato-vitrine.webp',
+    materials: 'Bleached-Oak Feature Cladding • Solid Surface Top • Display Housing',
+    summary:
+      'Commercial retail storefront counter seamlessly housing a curved refrigerated showcase alongside point-of-sale and rear preparation joinery.',
+  },
+  {
+    number: '06',
+    code: 'CAT-074',
+    category: 'Commercial Joinery',
+    title: 'Three-Tier Numbered Timber Lockers & Cantilevered Bench',
+    image: '/images/portfolio/cab-commercial-lockers.webp',
+    materials: 'Structural Strand Timber • Laser-Cut Number Plates • Hardwood Bench',
+    summary:
+      'High-durability commercial locker room installation with precision-aligned numbered doors and cantilevered slatted changing benches.',
+  },
+];
+
+/**
+ * CINEMATIC GSAP ANIMATION #7:
+ * ScrollTrigger Pinned Horizontal Architectural Exhibition (Desktop) + Responsive Stagger Grid (Mobile/Tablet).
+ * STRICT RULE: ZERO WRITING OVERLAID ON ANY PICTURE!
+ */
+export function FeaturedProjectsSection() {
+  const { openQuoteModal } = useQuoteModal();
+  const pinWrapRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const [activeSlideNum, setActiveSlideNum] = useState(1);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !pinWrapRef.current || !trackRef.current) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1024px)', () => {
+      const track = trackRef.current!;
+      const wrap = pinWrapRef.current!;
+      const getScrollAmount = () => Math.max(0, track.scrollWidth - wrap.clientWidth);
+
+      gsap.to(track, {
+        x: () => -getScrollAmount(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: wrap,
+          start: 'top 78px',
+          end: () => `+=${Math.max(1200, getScrollAmount())}`,
+          pin: true,
+          scrub: 0.85,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const idx = Math.min(
+              EXHIBITION_PLATES.length,
+              Math.max(1, Math.round(self.progress * (EXHIBITION_PLATES.length - 1)) + 1)
+            );
+            setActiveSlideNum(idx);
+            if (barRef.current) {
+              gsap.set(barRef.current, { scaleX: Math.max(0.08, self.progress) });
+            }
+          },
+        },
+      });
+    });
+
+    return () => mm.revert();
+  }, []);
 
   return (
     <section
-      id="featured"
-      aria-labelledby="featured-heading"
-      className="py-20 lg:py-28 bg-[#0D0D0F] bg-slatted-pattern border-t border-white/8"
+      id="featured-projects"
+      aria-labelledby="featured-projects-heading"
+      className="bg-ivory-100 border-b border-ivory-300"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 lg:mb-14">
-          <div className="max-w-2xl">
-            <span className="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#C59B6D] block mb-3">
-              Signature Architectural Direction
-            </span>
-            <h2
-              id="featured-heading"
-              className="font-display text-3xl sm:text-5xl font-semibold text-[#FAF7F2] leading-[1.08]"
-            >
-              Precision Woodwork.{' '}
-              <span className="italic font-medium text-[#D8B48A]">Built to Command Space.</span>
-            </h2>
-          </div>
+      <div ref={pinWrapRef} className="py-16 sm:py-20 lg:py-14 overflow-hidden bg-ivory-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <SectionHeading
+            badge="Featured Installations"
+            title="Selected Carpentry & Fit-Out"
+            highlightedTitle="Exhibition."
+            description="Scroll through our signature reception counters, hospitality banquettes, boardroom joinery, and commercial shopfitting showcases."
+            className="mb-0"
+          />
 
-          <button
-            type="button"
-            onClick={() => onSelectCategory('All')}
-            className="self-start md:self-auto inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#C59B6D] hover:text-[#FAF7F2] border-b border-[#C59B6D]/50 pb-1.5 transition-colors cursor-pointer"
-          >
-            <span>View All 24 Showroom Pieces</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-4 shrink-0">
+            <div className="hidden lg:flex items-center gap-3 px-4 py-2 bg-white border border-ivory-300 rounded-sm">
+              <span className="font-mono text-xs font-bold text-bronze-600">
+                0{activeSlideNum} / 0{EXHIBITION_PLATES.length}
+              </span>
+              <div className="w-24 h-[3px] bg-ivory-200 overflow-hidden">
+                <div
+                  ref={barRef}
+                  className="h-full w-full bg-bronze-500 origin-left scale-x-[0.16]"
+                />
+              </div>
+            </div>
+
+            <Button variant="dark" size="sm" withArrow href="/projects">
+              View All Projects
+            </Button>
+          </div>
         </div>
 
-        {/* Asymmetric Bento Visual Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7">
-          {/* Primary 7-Column Feature */}
-          {primary && (
-            <article
-              onClick={() => onSelectCategory(primary.category)}
-              className="group lg:col-span-7 relative rounded-2xl overflow-hidden bg-[#151619] border border-white/10 hover:border-[#C59B6D]/55 transition-all duration-500 min-h-[440px] sm:min-h-[560px] flex flex-col justify-end cursor-pointer"
-            >
-              <img
-                src={primary.image}
-                alt={primary.title}
-                loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0D0D0F] via-[#0D0D0F]/40 to-transparent" />
-
-              <div className="relative z-10 p-6 sm:p-9 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#C59B6D]">
-                    {primary.eyebrow}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] text-[#FAF7F2]/80">
-                    {primary.attribution}
-                  </span>
-                </div>
-
-                <h3 className="font-display text-2xl sm:text-4xl font-semibold text-[#FAF7F2] leading-tight">
-                  {primary.title}
-                </h3>
-
-                <p className="text-sm text-[#FAF7F2]/80 max-w-xl leading-relaxed">
-                  {primary.description}
-                </p>
-
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-white/12">
-                  <span className="font-mono-tech text-[11px] text-[#D8B48A]">
-                    {primary.materials}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#FAF7F2] group-hover:text-[#C59B6D] transition-colors">
-                    <span>Explore {primary.category}</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </span>
-                </div>
-              </div>
-            </article>
-          )}
-
-          {/* Stacked 5-Column Secondary Features */}
-          <div className="lg:col-span-5 flex flex-col gap-6 lg:gap-7">
-            {secondary.map((item) => (
+        {/* Horizontal Exhibition Rail on Desktop, Stacked Grid on Mobile/Tablet */}
+        <div className="px-4 sm:px-6 lg:px-8">
+          <div
+            ref={trackRef}
+            className="grid grid-cols-1 md:grid-cols-2 lg:flex lg:w-max gap-6 lg:gap-8 will-change-transform"
+          >
+            {EXHIBITION_PLATES.map((plate) => (
               <article
-                key={item.id}
-                onClick={() => onSelectCategory(item.category)}
-                className="group relative flex-1 rounded-2xl overflow-hidden bg-[#151619] border border-white/10 hover:border-[#C59B6D]/55 transition-all duration-500 min-h-[265px] flex flex-col justify-end cursor-pointer"
+                key={plate.code}
+                className="lg:w-[680px] xl:w-[740px] bg-white border border-ivory-300 hover:border-bronze-500 rounded-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 float-card-shadow transition-colors shrink-0"
               >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0D0D0F]/95 via-[#0D0D0F]/45 to-transparent" />
+                {/* Left 7 Cols: 100% Pure Unobstructed Photograph — ZERO Writing on Picture! */}
+                <div className="lg:col-span-7 aspect-[4/3] lg:aspect-auto lg:min-h-[370px] overflow-hidden bg-ivory-200 border-b lg:border-b-0 lg:border-r border-ivory-300">
+                  <img
+                    src={plate.image}
+                    alt={plate.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
+                  />
+                </div>
 
-                <div className="relative z-10 p-6 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#C59B6D]">
-                      {item.eyebrow}
+                {/* Right 5 Cols: Architectural Spec Sheet (Outside Picture!) */}
+                <div className="lg:col-span-5 p-6 flex flex-col justify-between space-y-5">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs font-mono border-b border-ivory-200 pb-2.5">
+                      <span className="font-bold text-bronze-600">
+                        PLATE {plate.number}
+                      </span>
+                      <span className="text-charcoal-500">{plate.code}</span>
+                    </div>
+
+                    <span className="block font-mono text-[11px] uppercase tracking-wider text-charcoal-500 font-semibold">
+                      {plate.category}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] text-[#FAF7F2]/75">
-                      {item.attribution}
-                    </span>
+
+                    <h3 className="font-display text-xl sm:text-2xl font-bold text-charcoal-950 leading-snug">
+                      {plate.title}
+                    </h3>
+
+                    <p className="text-xs sm:text-sm text-charcoal-700 leading-relaxed">
+                      {plate.summary}
+                    </p>
+
+                    <div className="pt-2 border-t border-ivory-200 text-xs text-charcoal-600">
+                      <strong className="font-mono uppercase text-[10.5px] tracking-wider text-charcoal-900 block mb-0.5">
+                        Material Specification
+                      </strong>
+                      {plate.materials}
+                    </div>
                   </div>
 
-                  <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#FAF7F2] leading-snug">
-                    {item.title}
-                  </h3>
-
-                  <div className="pt-1 flex items-center justify-between gap-2">
-                    <span className="font-mono-tech text-[10.5px] text-[#FAF7F2]/70 truncate">
-                      {item.materials}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onEnquireTopic(item.category, item.title);
-                      }}
-                      className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#C59B6D] hover:text-[#FAF7F2] cursor-pointer"
-                    >
-                      <span>Enquire</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openQuoteModal(plate.category, {
+                        id: plate.code,
+                        name: plate.title,
+                      })
+                    }
+                    className="w-full py-2.5 px-4 rounded-sm bg-ivory-100 hover:bg-bronze-400 text-charcoal-950 border border-ivory-300 hover:border-bronze-500 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <span>Request Similar Fit-Out</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </article>
             ))}
@@ -147,4 +233,4 @@ export const FeaturedProjectsSection: React.FC<FeaturedProjectsSectionProps> = (
       </div>
     </section>
   );
-};
+}

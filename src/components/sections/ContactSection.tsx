@@ -1,92 +1,67 @@
+'use client';
+
 import React, { useState } from 'react';
 import {
-  Phone,
+  PhoneCall,
   Mail,
   MapPin,
-  Clock,
   MessageSquare,
-  ArrowRight,
-  ShieldCheck,
   Send,
-  AlertCircle,
+  CheckCircle2,
+  ShieldCheck,
   FileCheck,
+  AlertCircle,
+  Clock,
 } from 'lucide-react';
-import { CompanyConfig, QuotationEnquiry } from '../../types';
-import { PROJECT_TYPES } from '../../data/afriFittersData';
-import { submitEnquiry } from '../../lib/erpStore';
-import { buildWhatsAppEnquiryUrl } from '../../data/companyConfig';
+import { COMPANY_DETAILS } from '@/lib/constants';
+import { PROJECT_TYPES } from '@/data/afriFittersData';
+import { submitEnquiry } from '@/lib/erpStore';
+import { buildWhatsAppEnquiryUrl } from '@/data/companyConfig';
+import { useQuoteModal } from '@/components/layout/PageShell';
 
-interface ContactSectionProps {
-  companyConfig: CompanyConfig;
-  prefilledProjectType: string;
-  prefilledDescription: string;
-  onOpenQuoteWizard: (prefillService?: string) => void;
-  onQuickEnquirySuccess: (enquiry: QuotationEnquiry) => void;
-}
+export function ContactSection() {
+  const { openQuoteModal } = useQuoteModal();
 
-export const ContactSection: React.FC<ContactSectionProps> = ({
-  companyConfig,
-  prefilledProjectType,
-  prefilledDescription,
-  onOpenQuoteWizard,
-  onQuickEnquirySuccess,
-}) => {
   const [name, setName] = useState('');
   const [organisation, setOrganisation] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [projectType, setProjectType] = useState(prefilledProjectType || PROJECT_TYPES[0]);
-  const [description, setDescription] = useState(prefilledDescription || '');
+  const [projectType, setProjectType] = useState(PROJECT_TYPES[0]);
+  const [description, setDescription] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
-  React.useEffect(() => {
-    if (prefilledProjectType) {
-      const matched = PROJECT_TYPES.find((pt) =>
-        pt.toLowerCase().includes(prefilledProjectType.toLowerCase().split(' ')[0])
-      );
-      if (matched) setProjectType(matched);
-    }
-  }, [prefilledProjectType]);
-
-  React.useEffect(() => {
-    if (prefilledDescription) {
-      setDescription(prefilledDescription);
-    }
-  }, [prefilledDescription]);
-
-  const handleQuickSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-
-    if (!name.trim() || name.trim().length < 2) {
-      setError('Please enter your full name or contact person.');
+    if (!name.trim()) {
+      setError('Please enter your full name.');
       return;
     }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    if (!email.trim() || !emailRegex.test(email.trim())) {
+    if (!email.trim() || !email.includes('@')) {
       setError('Please enter a valid email address.');
       return;
     }
-    if (!phone.trim() || phone.replace(/[^\d]/g, '').length < 7) {
-      setError('Please enter a valid contact telephone or mobile number.');
+    if (!phone.trim() || phone.trim().length < 7) {
+      setError('Please enter a valid telephone or mobile number.');
       return;
     }
-    if (!description.trim() || description.trim().length < 12) {
-      setError('Please describe your carpentry, cabinetry, or shopfitting requirements.');
+    if (!description.trim() || description.trim().length < 10) {
+      setError('Please briefly describe your carpentry, cabinetry, or interior-fitting scope.');
       return;
     }
 
+    setError(null);
     setIsSubmitting(true);
     const saved = await submitEnquiry({
       name: name.trim(),
-      organisation: organisation.trim() || 'Private Client',
+      organisation: organisation.trim() || 'Direct Client Enquiry',
       email: email.trim(),
       telephone: phone.trim(),
       province: 'Gauteng',
       city: 'Johannesburg / Gauteng',
       facilityType: projectType,
-      spaceProfile: 'Custom Interior Fit-Out',
+      spaceProfile: projectType,
       projectDescription: description.trim(),
       selectedCategories: [projectType],
       estimatedUnits: 1,
@@ -100,329 +75,358 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
       popiaConsent: true,
     });
     setIsSubmitting(false);
-    setName('');
-    setOrganisation('');
-    setEmail('');
-    setPhone('');
-    setDescription('');
-    onQuickEnquirySuccess(saved);
+    setSubmittedRef(saved.id);
   };
 
-  const whatsappDirectUrl = buildWhatsAppEnquiryUrl(companyConfig.whatsappNumber, {
+  const whatsappUrl = buildWhatsAppEnquiryUrl(COMPANY_DETAILS.contact.whatsappNumber, {
     name: name.trim(),
     organisation: organisation.trim(),
     projectType,
     description: description.trim(),
+    referenceCode: submittedRef || undefined,
   });
 
   return (
     <section
       id="contact"
-      aria-labelledby="contact-heading"
-      className="py-20 sm:py-28 bg-[#0D0D0F] text-[#FAF7F2] bg-slatted-pattern border-t border-white/10"
+      aria-labelledby="contact-section-heading"
+      className="py-20 sm:py-28 bg-ivory-100 scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C59B6D]/12 text-[#C59B6D] border border-[#C59B6D]/30 text-xs font-mono-tech font-semibold uppercase tracking-[0.18em]">
-            <Phone className="w-3.5 h-3.5" />
-            <span>Direct Joinery &amp; Shopfitting Desk</span>
-          </div>
-
-          <h2
-            id="contact-heading"
-            className="font-display text-3xl sm:text-5xl font-semibold text-[#FAF7F2] leading-[1.08]"
-          >
-            Contact Our{' '}
-            <span className="italic font-medium text-[#D8B48A]">Gauteng Workshop &amp; Team.</span>
-          </h2>
-
-          <p className="text-sm sm:text-base text-[#FAF7F2]/70 leading-relaxed max-w-2xl mx-auto">
-            Schedule an on-site laser measurement, request an itemized Bill of Quantities quotation, or share site drawings directly with our Lyndhurst, Johannesburg estimators.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Left Column: Canonical Company Contact Cards (5 Columns) */}
-          <div className="lg:col-span-5 space-y-4 flex flex-col justify-between">
-            {/* Landline & Direct Call Numbers */}
-            <div className="p-6 bg-[#151619] rounded-2xl border border-white/10 hover:border-[#C59B6D] transition-all duration-300 flex items-start gap-4 group">
-              <div className="w-12 h-12 rounded-xl bg-[#0D0D0F] border border-[#C59B6D]/35 text-[#C59B6D] flex items-center justify-center group-hover:bg-[#C59B6D] group-hover:text-[#0D0D0F] transition-all shrink-0">
-                <Phone className="w-5 h-5" />
-              </div>
-              <div className="space-y-1.5 flex-1">
-                <div className="text-[11px] font-mono-tech font-semibold uppercase tracking-wider text-[#FAF7F2]/50">
-                  Landline &amp; Direct Call Numbers
-                </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <a
-                    href={`tel:${companyConfig.telephone.replace(/\s+/g, '')}`}
-                    className="text-lg sm:text-xl font-extrabold text-[#FAF7F2] hover:text-[#C59B6D] transition-colors"
-                    title="Call Landline"
-                  >
-                    {companyConfig.telephone}
-                  </a>
-                  <span className="text-white/25">•</span>
-                  <a
-                    href={`tel:${companyConfig.emergencyHotline.replace(/\s+/g, '')}`}
-                    className="text-lg sm:text-xl font-extrabold text-[#D8B48A] hover:text-[#FAF7F2] transition-colors"
-                    title="Call Mobile Desk"
-                  >
-                    {companyConfig.emergencyHotline}
-                  </a>
-                </div>
-                <div className="text-xs text-[#FAF7F2]/55">
-                  Landline (011) &amp; direct mobile call line for estimations &amp; site visits
-                </div>
-              </div>
-            </div>
-
-            {/* WhatsApp & Mobile Dispatch Hotline */}
-            <a
-              href={whatsappDirectUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-6 bg-[#151619] rounded-2xl border border-white/10 hover:border-emerald-500 transition-all duration-300 flex items-start gap-4 group"
-            >
-              <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center group-hover:bg-emerald-500 transition-all shrink-0">
-                <MessageSquare className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-[11px] font-mono-tech font-semibold uppercase tracking-wider text-emerald-400">
-                  WhatsApp &amp; Site Enquiries Hotline
-                </div>
-                <div className="text-xl font-extrabold text-[#FAF7F2] group-hover:text-emerald-400 transition-colors mt-0.5">
-                  {companyConfig.emergencyHotline}
-                </div>
-                <div className="text-xs text-[#FAF7F2]/55 mt-1">
-                  Instant site photo sharing, drawings &amp; rapid quotes
-                </div>
-              </div>
-            </a>
-
-            {/* Official Email */}
-            <a
-              href={`mailto:${companyConfig.email}`}
-              className="p-6 bg-[#151619] rounded-2xl border border-white/10 hover:border-[#C59B6D] transition-all duration-300 flex items-start gap-4 group"
-            >
-              <div className="w-12 h-12 rounded-xl bg-[#0D0D0F] border border-[#C59B6D]/35 text-[#C59B6D] flex items-center justify-center group-hover:bg-[#C59B6D] group-hover:text-[#0D0D0F] transition-all shrink-0">
-                <Mail className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-[11px] font-mono-tech font-semibold uppercase tracking-wider text-[#FAF7F2]/50">
-                  Official Tender &amp; Email Inquiries
-                </div>
-                <div className="text-base sm:text-lg font-bold text-[#FAF7F2] group-hover:text-[#C59B6D] transition-colors mt-0.5 break-all">
-                  {companyConfig.email}
-                </div>
-                <div className="text-xs text-[#FAF7F2]/55 mt-1">
-                  Formal RFPs, architectural floorplans &amp; BOQ specs
-                </div>
-              </div>
-            </a>
-
-            {/* Physical Workshop & Office */}
-            <a
-              href={companyConfig.googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-6 bg-[#151619] rounded-2xl border border-white/10 hover:border-[#C59B6D]/60 transition-all flex items-start gap-4 group"
-            >
-              <div className="w-12 h-12 rounded-xl bg-[#0D0D0F] border border-[#C59B6D]/35 text-[#C59B6D] flex items-center justify-center shrink-0">
-                <MapPin className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-[11px] font-mono-tech font-semibold uppercase tracking-wider text-[#FAF7F2]/50">
-                  Physical Workshop &amp; Office
-                </div>
-                <div className="text-sm font-bold text-[#FAF7F2] group-hover:text-[#C59B6D] transition-colors mt-0.5 leading-snug">
-                  {companyConfig.physicalAddress}
-                </div>
-                <div className="text-xs text-[#FAF7F2]/55 mt-1.5 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#C59B6D]" />
-                  <span>Mon – Fri: 07:30 – 17:00 | Gauteng &amp; National</span>
-                </div>
-              </div>
-            </a>
-          </div>
-
-          {/* Right Column: Validated Quick Enquiry Form + 4-Step Commercial Wizard Trigger (7 Columns) */}
-          <div className="lg:col-span-7 bg-[#151619] rounded-3xl p-6 sm:p-10 border border-white/12 shadow-2xl flex flex-col justify-between space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
-              <div>
-                <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#C59B6D]">
-                  Direct Quotation Intake
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          {/* Left 5 Columns: Direct Contact Channels */}
+          <div className="lg:col-span-5 space-y-6">
+            <div>
+              <div className="flex items-center gap-2.5 mb-3">
+                <span className="w-5 h-[1.5px] bg-bronze-400 inline-block" />
+                <span className="font-mono text-xs uppercase tracking-[0.18em] text-bronze-600 font-bold">
+                  Start Your Project
                 </span>
-                <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#FAF7F2] mt-0.5">
-                  Submit Project Brief Online
-                </h3>
               </div>
-
-              <button
-                type="button"
-                onClick={() => onOpenQuoteWizard(projectType)}
-                className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C59B6D]/15 hover:bg-[#C59B6D] text-[#C59B6D] hover:text-[#0D0D0F] border border-[#C59B6D]/40 text-xs font-bold uppercase tracking-[0.1em] transition-all cursor-pointer"
+              <h2
+                id="contact-section-heading"
+                className="text-3xl sm:text-4xl lg:text-[2.85rem] font-display font-bold text-charcoal-950 leading-[1.08]"
               >
-                <FileCheck className="w-4 h-4" />
-                <span>4-Step Commercial BOQ Wizard</span>
-              </button>
+                Request a Carpentry or{' '}
+                <span className="italic font-semibold text-bronze-600">
+                  Fit-Out Quotation.
+                </span>
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-charcoal-700 leading-relaxed">
+                Share your architectural drawings, measurements, or project brief with our Lyndhurst, Johannesburg estimating team for a structured site assessment and proposal.
+              </p>
             </div>
 
-            {error && (
-              <div
-                role="alert"
-                className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/35 text-xs text-rose-300 flex items-center gap-2"
+            <div className="space-y-3.5">
+              {/* Landline & Direct Call */}
+              <div className="p-5 rounded-sm bg-white border border-ivory-300 hover:border-bronze-400 flex items-start gap-4 float-card-shadow transition-colors">
+                <div className="w-11 h-11 rounded-sm bg-bronze-100 border border-bronze-400 flex items-center justify-center shrink-0 text-bronze-700">
+                  <PhoneCall className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-charcoal-500 block">
+                    Landline &amp; Direct Call Numbers
+                  </span>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
+                    <a
+                      href={`tel:${COMPANY_DETAILS.contact.officeTel}`}
+                      className="font-display text-xl font-bold text-charcoal-950 hover:text-bronze-600 transition-colors"
+                    >
+                      {COMPANY_DETAILS.contact.officeDisplay}
+                    </a>
+                    <span className="text-ivory-400">•</span>
+                    <a
+                      href={`tel:${COMPANY_DETAILS.contact.mobileTel}`}
+                      className="font-display text-xl font-bold text-bronze-700 hover:text-charcoal-950 transition-colors"
+                    >
+                      {COMPANY_DETAILS.contact.mobileDisplay}
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {/* WhatsApp */}
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-5 rounded-sm bg-white border border-ivory-300 hover:border-emerald-600 flex items-start gap-4 float-card-shadow transition-colors group block"
               >
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
-                <span>{error}</span>
+                <div className="w-11 h-11 rounded-sm bg-emerald-50 border border-emerald-400 flex items-center justify-center shrink-0 text-emerald-700">
+                  <MessageSquare className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-charcoal-500 block">
+                    WhatsApp Project Desk
+                  </span>
+                  <span className="font-display text-xl font-bold text-charcoal-950 group-hover:text-emerald-700 transition-colors block mt-0.5">
+                    {COMPANY_DETAILS.contact.mobileDisplay}
+                  </span>
+                  <span className="text-xs text-charcoal-600">
+                    Share site photos, dimensions &amp; quick quotation enquiries
+                  </span>
+                </div>
+              </a>
+
+              {/* Email */}
+              <a
+                href={`mailto:${COMPANY_DETAILS.contact.email}`}
+                className="p-5 rounded-sm bg-white border border-ivory-300 hover:border-bronze-400 flex items-start gap-4 float-card-shadow transition-colors group block"
+              >
+                <div className="w-11 h-11 rounded-sm bg-bronze-100 border border-bronze-400 flex items-center justify-center shrink-0 text-bronze-700">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-charcoal-500 block">
+                    Email &amp; Architectural Drawings
+                  </span>
+                  <span className="font-sans text-base font-bold text-charcoal-950 group-hover:text-bronze-600 transition-colors break-all block mt-0.5">
+                    {COMPANY_DETAILS.contact.email}
+                  </span>
+                </div>
+              </a>
+
+              {/* Workshop Location */}
+              <a
+                href={COMPANY_DETAILS.address.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-5 rounded-sm bg-white border border-ivory-300 hover:border-bronze-400 flex items-start gap-4 float-card-shadow transition-colors group block"
+              >
+                <div className="w-11 h-11 rounded-sm bg-bronze-100 border border-bronze-400 flex items-center justify-center shrink-0 text-bronze-700">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-charcoal-500 block">
+                    Workshop &amp; Headquarters
+                  </span>
+                  <span className="text-sm font-bold text-charcoal-950 group-hover:text-bronze-600 transition-colors block mt-0.5">
+                    77 Wilmington Crescent, Lyndhurst, Johannesburg
+                  </span>
+                  <span className="text-xs text-charcoal-600 flex items-center gap-1.5 mt-1">
+                    <Clock className="w-3.5 h-3.5 text-bronze-600" />
+                    <span>Mon – Fri: 07:30 – 17:00 | Gauteng &amp; South Africa</span>
+                  </span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          {/* Right 7 Columns: Validated Enquiry Form */}
+          <div className="lg:col-span-7">
+            {!submittedRef ? (
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                className="bg-white border border-ivory-300 rounded-sm p-6 sm:p-10 shadow-architectural space-y-5"
+              >
+                <div className="pb-5 border-b border-ivory-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-charcoal-950">
+                      Submit Project Enquiry
+                    </h3>
+                    <p className="text-xs sm:text-sm text-charcoal-600 mt-0.5">
+                      Complete the brief below or open our detailed 4-step commercial specification wizard.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => openQuoteModal(projectType, null)}
+                    className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-bronze-100 hover:bg-bronze-400 text-bronze-700 hover:text-charcoal-950 border border-bronze-400 text-xs font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    <FileCheck className="w-4 h-4" />
+                    <span>4-Step BOQ Wizard</span>
+                  </button>
+                </div>
+
+                {error && (
+                  <div
+                    role="alert"
+                    className="p-3.5 rounded-sm bg-rose-50 border border-rose-300 text-xs text-rose-800 flex items-center gap-2 font-medium"
+                  >
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label
+                      htmlFor="af-name"
+                      className="block text-xs font-mono font-bold uppercase text-charcoal-800 mb-1.5"
+                    >
+                      Full Name *
+                    </label>
+                    <input
+                      id="af-name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your full name"
+                      className="w-full bg-ivory-100 border border-ivory-300 rounded-sm px-4 py-3 text-sm text-charcoal-950 placeholder:text-charcoal-400 focus:outline-none focus:border-bronze-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="af-org"
+                      className="block text-xs font-mono font-bold uppercase text-charcoal-800 mb-1.5"
+                    >
+                      Company / Venue / Residence
+                    </label>
+                    <input
+                      id="af-org"
+                      type="text"
+                      value={organisation}
+                      onChange={(e) => setOrganisation(e.target.value)}
+                      placeholder="Company, venue, or suburb"
+                      className="w-full bg-ivory-100 border border-ivory-300 rounded-sm px-4 py-3 text-sm text-charcoal-950 placeholder:text-charcoal-400 focus:outline-none focus:border-bronze-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="af-email"
+                      className="block text-xs font-mono font-bold uppercase text-charcoal-800 mb-1.5"
+                    >
+                      Email Address *
+                    </label>
+                    <input
+                      id="af-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@company.co.za"
+                      className="w-full bg-ivory-100 border border-ivory-300 rounded-sm px-4 py-3 text-sm text-charcoal-950 placeholder:text-charcoal-400 focus:outline-none focus:border-bronze-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="af-phone"
+                      className="block text-xs font-mono font-bold uppercase text-charcoal-800 mb-1.5"
+                    >
+                      Telephone / Mobile Number *
+                    </label>
+                    <input
+                      id="af-phone"
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="083 432 8394"
+                      className="w-full bg-ivory-100 border border-ivory-300 rounded-sm px-4 py-3 text-sm text-charcoal-950 placeholder:text-charcoal-400 focus:outline-none focus:border-bronze-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="af-type"
+                    className="block text-xs font-mono font-bold uppercase text-charcoal-800 mb-1.5"
+                  >
+                    Project Category *
+                  </label>
+                  <select
+                    id="af-type"
+                    value={projectType}
+                    onChange={(e) => setProjectType(e.target.value)}
+                    className="w-full bg-ivory-100 border border-ivory-300 rounded-sm px-4 py-3 text-sm text-charcoal-950 focus:outline-none focus:border-bronze-500"
+                  >
+                    {PROJECT_TYPES.map((pt) => (
+                      <option key={pt} value={pt}>
+                        {pt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="af-desc"
+                    className="block text-xs font-mono font-bold uppercase text-charcoal-800 mb-1.5"
+                  >
+                    Project Scope &amp; Requirements *
+                  </label>
+                  <textarea
+                    id="af-desc"
+                    rows={4}
+                    required
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Describe required counters, cabinetry, shopfitting scope, preferred timber or stone finishes, and site location..."
+                    className="w-full bg-ivory-100 border border-ivory-300 rounded-sm p-4 text-sm text-charcoal-950 placeholder:text-charcoal-400 focus:outline-none focus:border-bronze-500 resize-y"
+                  />
+                </div>
+
+                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="py-3.5 px-7 rounded-sm bg-bronze-400 hover:bg-bronze-300 text-charcoal-950 font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-colors flex items-center justify-center gap-2.5 shadow-sm cursor-pointer"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>{isSubmitting ? 'Submitting...' : 'Submit Quotation Enquiry'}</span>
+                  </button>
+
+                  <span className="text-xs text-charcoal-600 flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-bronze-600 shrink-0" />
+                    <span>POPIA-compliant confidential intake</span>
+                  </span>
+                </div>
+              </form>
+            ) : (
+              <div className="bg-white border border-emerald-500/60 rounded-sm p-8 sm:p-12 text-center shadow-architectural space-y-5 animate-fade-in">
+                <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-8 h-8" />
+                </div>
+
+                <span className="font-mono text-xs uppercase tracking-widest text-bronze-600 font-bold block">
+                  Enquiry Logged • Reference {submittedRef}
+                </span>
+
+                <h3 className="font-display text-3xl font-bold text-charcoal-950">
+                  Thank You, {name}
+                </h3>
+
+                <p className="text-sm sm:text-base text-charcoal-700 max-w-lg mx-auto leading-relaxed">
+                  Your project brief for <strong>{projectType}</strong> has been registered. Our Lyndhurst estimating desk will review your requirements and contact you at <strong>{phone}</strong>.
+                </p>
+
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-3 px-6 rounded-sm bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    <span>Send Reference via WhatsApp</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmittedRef(null);
+                      setName('');
+                      setOrganisation('');
+                      setEmail('');
+                      setPhone('');
+                      setDescription('');
+                    }}
+                    className="py-3 px-6 rounded-sm border border-ivory-300 hover:border-bronze-400 text-charcoal-900 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    Submit Another Enquiry
+                  </button>
+                </div>
               </div>
             )}
-
-            <form onSubmit={handleQuickSubmit} noValidate className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="contact-name"
-                    className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2]/75 mb-1.5"
-                  >
-                    Full Name *
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Andries Leemisa"
-                    className="w-full px-4 py-3 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-org"
-                    className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2]/75 mb-1.5"
-                  >
-                    Company / Property (Optional)
-                  </label>
-                  <input
-                    id="contact-org"
-                    type="text"
-                    value={organisation}
-                    onChange={(e) => setOrganisation(e.target.value)}
-                    placeholder="e.g. Sandton Hospitality Group"
-                    className="w-full px-4 py-3 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-email"
-                    className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2]/75 mb-1.5"
-                  >
-                    Email Address *
-                  </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="client@company.co.za"
-                    className="w-full px-4 py-3 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-phone"
-                    className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2]/75 mb-1.5"
-                  >
-                    Phone / Mobile Number *
-                  </label>
-                  <input
-                    id="contact-phone"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="083 432 8394"
-                    className="w-full px-4 py-3 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contact-type"
-                  className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2]/75 mb-1.5"
-                >
-                  Type of Project *
-                </label>
-                <select
-                  id="contact-type"
-                  value={projectType}
-                  onChange={(e) => setProjectType(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] focus:outline-none focus:border-[#C59B6D]"
-                >
-                  {PROJECT_TYPES.map((pt) => (
-                    <option key={pt} value={pt} className="bg-[#151619]">
-                      {pt}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contact-desc"
-                  className="block font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2]/75 mb-1.5"
-                >
-                  Project Description *
-                </label>
-                <textarea
-                  id="contact-desc"
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe your required counters, cabinetry, shopfitting scope, preferred wood/stone finishes, and location..."
-                  className="w-full px-4 py-3 rounded-xl bg-[#0D0D0F] border border-white/15 text-sm text-[#FAF7F2] placeholder:text-[#FAF7F2]/30 focus:outline-none focus:border-[#C59B6D] resize-y"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#FAF7F2]/75 pt-1">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>POPIA Compliant Commercial Intake</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#C59B6D] shrink-0" />
-                  <span>24-Hour Gauteng Quotation Turnaround</span>
-                </div>
-              </div>
-
-              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex-1 py-4 px-7 bg-gradient-to-r from-[#C59B6D] to-[#D8B48A] hover:from-[#D8B48A] hover:to-[#C59B6D] text-[#0D0D0F] font-extrabold text-xs sm:text-sm uppercase tracking-[0.14em] rounded-xl shadow-xl transition-all flex items-center justify-center gap-2.5 cursor-pointer"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>{isSubmitting ? 'Registering Enquiry...' : 'Submit Project Enquiry'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <a
-                  href={whatsappDirectUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-4 px-5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 border border-emerald-500/45 text-emerald-300 hover:text-white font-bold text-xs uppercase tracking-[0.12em] flex items-center justify-center gap-2 transition-all"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  <span>WhatsApp Us</span>
-                </a>
-              </div>
-            </form>
           </div>
         </div>
       </div>
     </section>
   );
-};
+}

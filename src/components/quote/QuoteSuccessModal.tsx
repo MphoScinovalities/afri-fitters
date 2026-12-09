@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import {
   CheckCircle2,
@@ -39,7 +41,7 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-2xl bg-[#FAF7F2] text-[#141416] rounded-3xl shadow-2xl overflow-hidden border border-[#C59B6D]/45">
+      <div className="relative w-full max-w-2xl bg-[#FAF7F2] text-[#141416] rounded-sm shadow-2xl overflow-hidden border border-[#C59B6D]/45">
         {/* Top Confirmation Banner */}
         <div className="bg-gradient-to-r from-[#0D0D0F] via-[#1C1814] to-[#43301F] p-8 text-[#FAF7F2] text-center relative">
           <button
@@ -68,7 +70,7 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
 
         {/* Summary Body */}
         <div className="p-6 sm:p-8 space-y-5 text-sm">
-          <div className="p-4 bg-white rounded-2xl border border-[#E2D9C8] space-y-2.5 text-xs">
+          <div className="p-4 bg-white rounded-sm border border-[#E2D9C8] space-y-2.5 text-xs">
             <div className="flex justify-between items-center pb-2 border-b border-[#EFE9DD]">
               <span className="text-[#6E655B] font-mono-tech">Client / Organisation</span>
               <span className="font-bold text-[#141416]">
@@ -130,7 +132,7 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
             </div>
           </div>
 
-          <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900">
+          <div className="p-3 bg-emerald-50 rounded-sm border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>POPIA Consent Verified • Synced to Afri Fitters Operations Queue</span>
@@ -162,7 +164,7 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
             <button
               type="button"
               onClick={() => window.print()}
-              className="px-4 py-2 bg-white border border-[#D8CFC0] text-[#3C3731] rounded-xl text-xs font-semibold hover:bg-gray-50 flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 bg-white border border-[#D8CFC0] text-[#3C3731] rounded-sm text-xs font-semibold hover:bg-gray-50 flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Print Summary</span>
@@ -170,7 +172,7 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2 bg-[#0D0D0F] text-[#FAF7F2] rounded-xl text-xs font-bold hover:bg-[#26221E] cursor-pointer"
+              className="px-5 py-2 bg-[#0D0D0F] text-[#FAF7F2] rounded-sm text-xs font-bold hover:bg-[#26221E] cursor-pointer"
             >
               Done
             </button>

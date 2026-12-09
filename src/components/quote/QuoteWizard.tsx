@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
 import {
   X,
@@ -219,7 +221,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
       aria-modal="true"
       aria-labelledby="quote-wizard-title"
     >
-      <div className="relative w-full max-w-3xl max-h-[92vh] bg-[#FAF7F2] text-[#141416] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-[#C59B6D]/40">
+      <div className="relative w-full max-w-3xl max-h-[92vh] bg-[#FAF7F2] text-[#141416] rounded-sm shadow-2xl flex flex-col overflow-hidden border border-[#C59B6D]/40">
         {/* Header */}
         <div className="px-6 py-5 bg-[#0D0D0F] text-[#FAF7F2] flex items-center justify-between border-b border-white/10">
           <div>
@@ -263,7 +265,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
         </div>
 
         {formError && (
-          <div className="mx-6 mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
+          <div className="mx-6 mt-4 p-3 rounded-sm bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
             <span>{formError}</span>
           </div>
@@ -292,7 +294,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Andries Leemisa"
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   />
                 </div>
 
@@ -305,7 +307,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                     value={organisation}
                     onChange={(e) => setOrganisation(e.target.value)}
                     placeholder="e.g. Horizon Hotel Group / Private Residence"
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   />
                 </div>
 
@@ -318,7 +320,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="e.g. projects@company.co.za"
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   />
                 </div>
 
@@ -331,7 +333,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                     value={telephone}
                     onChange={(e) => setTelephone(e.target.value)}
                     placeholder="e.g. 083 432 8394"
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   />
                 </div>
 
@@ -344,7 +346,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                     value={jobTitle}
                     onChange={(e) => setJobTitle(e.target.value)}
                     placeholder="e.g. Interior Architect / Centre Manager / Property Developer / Homeowner"
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   />
                 </div>
               </div>
@@ -370,7 +372,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                   <select
                     value={province}
                     onChange={(e) => setProvince(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   >
                     <option value="Gauteng">Gauteng (Primary Lyndhurst Workshop Hub)</option>
                     <option value="Western Cape">Western Cape (National Project Rollout)</option>
@@ -386,7 +388,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                   <select
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   >
                     <option value="Johannesburg / Sandton & Rosebank">Johannesburg (Lyndhurst, Sandton, Rosebank, Randburg)</option>
                     <option value="Johannesburg / CBD & South">Johannesburg (CBD, Fourways, Roodepoort, South)</option>
@@ -406,7 +408,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                   <select
                     value={facilityType}
                     onChange={(e) => setFacilityType(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   >
                     <option value="Hospitality (Hotel / Lodge / Restaurant / Bar)">Hospitality (Hotel / Lodge / Restaurant / Bar)</option>
                     <option value="Commercial (Shopping Mall / Retail / Corporate Office)">Commercial (Shopping Mall / Retail / Corporate Office)</option>
@@ -426,7 +428,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                     value={spaceProfile}
                     onChange={(e) => setSpaceProfile(e.target.value)}
                     placeholder="e.g. Main Reception Lobby, Kitchen & Scullery, Mall Kiosk"
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   />
                 </div>
 
@@ -439,7 +441,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                     value={projectDescription}
                     onChange={(e) => setProjectDescription(e.target.value)}
                     placeholder="Describe required reception counters, kitchen/wardrobe units, POS stations, glass display cabinets, dimensions, and aesthetic goals..."
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none resize-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none resize-none"
                   />
                 </div>
               </div>
@@ -469,7 +471,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                         type="button"
                         key={item.key}
                         onClick={() => handleCategoryToggle(item.key)}
-                        className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
+                        className={`p-3 rounded-sm border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
                           isChecked
                             ? 'bg-[#9B6B43]/12 border-[#9B6B43] text-[#141416]'
                             : 'bg-white border-[#D8CFC0] text-[#575048]'
@@ -502,7 +504,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                     max="200"
                     value={estimatedUnits}
                     onChange={(e) => setEstimatedUnits(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   />
                 </div>
 
@@ -516,7 +518,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                     step="10"
                     value={estimatedAreaM2}
                     onChange={(e) => setEstimatedAreaM2(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   />
                 </div>
 
@@ -527,7 +529,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                   <select
                     value={installationType}
                     onChange={(e) => setInstallationType(e.target.value as QuotationEnquiry['installationType'])}
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   >
                     <option value="New Custom Fit-Out">New Turnkey Custom Fit-Out</option>
                     <option value="Refurbishment / Upgrade">Refurbishment / Interior Upgrade</option>
@@ -542,7 +544,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                   <select
                     value={preferredFinish}
                     onChange={(e) => setPreferredFinish(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   >
                     <option value="Fluted Oak / Walnut Veneer + Engineered Quartz + Warm LED">
                       Fluted Oak / Walnut Veneer + Engineered Quartz + Warm LED
@@ -585,7 +587,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                     type="date"
                     value={requiredDate}
                     onChange={(e) => setRequiredDate(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   />
                 </div>
 
@@ -596,7 +598,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                   <select
                     value={budgetRange}
                     onChange={(e) => setBudgetRange(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
+                    className="w-full p-2.5 rounded-sm bg-white border border-[#D8CFC0] text-xs focus:border-[#9B6B43] outline-none"
                   >
                     <option value="Under R50,000">Under R50,000</option>
                     <option value="R50,000 – R100,000">R50,000 – R100,000</option>
@@ -610,7 +612,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <label className="p-3 bg-white rounded-xl border border-[#D8CFC0] flex items-start gap-2.5 cursor-pointer">
+                <label className="p-3 bg-white rounded-sm border border-[#D8CFC0] flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={siteMeasureRequired}
@@ -627,7 +629,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                   </div>
                 </label>
 
-                <label className="p-3 bg-white rounded-xl border border-[#D8CFC0] flex items-start gap-2.5 cursor-pointer">
+                <label className="p-3 bg-white rounded-sm border border-[#D8CFC0] flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={lightingAndPowerRequired}
@@ -650,7 +652,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                 <label className="block text-xs font-semibold text-[#3C3731] mb-1">
                   Attach Site Photos, Architectural Drawings or Elevations (Optional)
                 </label>
-                <div className="border-2 border-dashed border-[#CFC4B2] bg-white rounded-2xl p-4 text-center">
+                <div className="border-2 border-dashed border-[#CFC4B2] bg-white rounded-sm p-4 text-center">
                   <UploadCloud className="w-7 h-7 text-[#9B6B43] mx-auto mb-1" />
                   <p className="text-xs text-[#5E574F]">
                     Attach floorplans, CAD PDFs, or reference space photographs
@@ -686,7 +688,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
 
               {/* POPIA Compliance */}
               <div className="pt-2 border-t border-[#E4DDD0]">
-                <label className="p-3.5 bg-[#EFE9DD]/75 rounded-xl border border-[#C59B6D]/50 flex items-start gap-2.5 cursor-pointer">
+                <label className="p-3.5 bg-[#EFE9DD]/75 rounded-sm border border-[#C59B6D]/50 flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     required
@@ -714,7 +716,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                 type="button"
                 onClick={handleBack}
                 disabled={isSubmitting}
-                className="px-4 py-2 text-xs font-semibold text-[#3C3731] hover:bg-[#E2D9C8] rounded-xl transition-colors flex items-center gap-1 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-[#3C3731] hover:bg-[#E2D9C8] rounded-sm transition-colors flex items-center gap-1 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back</span>
@@ -736,7 +738,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-6 py-2.5 bg-[#0D0D0F] hover:bg-[#26221E] text-[#FAF7F2] text-xs font-bold rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-6 py-2.5 bg-[#0D0D0F] hover:bg-[#26221E] text-[#FAF7F2] text-xs font-bold rounded-sm shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Continue</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#C59B6D]" />
@@ -746,7 +748,7 @@ export const QuoteWizard: React.FC<QuoteWizardProps> = ({
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="px-7 py-2.5 bg-[#C59B6D] hover:bg-[#D5B084] text-[#0D0D0F] text-xs font-extrabold uppercase tracking-[0.1em] rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="px-7 py-2.5 bg-[#C59B6D] hover:bg-[#D5B084] text-[#0D0D0F] text-xs font-extrabold uppercase tracking-[0.1em] rounded-sm shadow-lg transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 <span>{isSubmitting ? 'Registering Enquiry...' : 'Submit Quotation Request'}</span>
                 <ArrowRight className="w-4 h-4" />

@@ -1,17 +1,18 @@
 import { CanonicalCompanyDetails } from '../types';
 
 /**
- * SINGLE SOURCE OF TRUTH — AFRI FITTERS CANONICAL BUSINESS IDENTITY
- * Aligned directly with the group contact & legal specifications established in the Afri Fans (VentAxis) platform.
+ * SINGLE SOURCE OF TRUTH — AFRIFITTERS BUSINESS IDENTITY
+ * Part of the AfriSMME Hub & Cane Africa quality ecosystem.
+ * Confirmed contact details provided by client; unconfirmed legal/certification numbers use explicit placeholders.
  */
 export const COMPANY_DETAILS: CanonicalCompanyDetails = {
-  brandName: 'AFRI FITTERS',
-  legalEntity: 'Afri Fitters (Pty) Ltd',
-  registrationNumber: '2024 / 489210 / 07',
-  vatNumber: '4920281902',
-  tagline: 'Crafting Spaces. Creating Experiences.',
+  brandName: 'AFRIFITTERS',
+  legalEntity: 'AfriFitters (AfriSMME Hub Specialist Division)',
+  registrationNumber: '[Company Registration Placeholder — To Be Confirmed]',
+  vatNumber: '[VAT Number Placeholder — To Be Confirmed]',
+  tagline: 'Precision Carpentry, Custom Cabinetry & Commercial Interior Fitting.',
   coreProposition:
-    'Custom carpentry, bespoke cabinetry, commercial shopfitting, reception counters, and turnkey interior-fitting solutions across Gauteng and South Africa.',
+    'Bespoke carpentry, custom cabinetry, commercial shopfitting, reception counters, and architectural interior-fitting solutions for residential, hospitality, and commercial environments.',
   domain: 'https://afrifitters.co.za',
   address: {
     street: '77 Wilmington Crescent',
@@ -39,11 +40,39 @@ export const COMPANY_DETAILS: CanonicalCompanyDetails = {
     technicalEmail: 'info@afrismmehub.co.za',
   },
   operatingHours:
-    'Monday – Friday: 07:30 – 17:00 (SAST) | After-Hours & Phased Shopfitting Available for Commercial Venues',
+    'Monday – Friday: 07:30 – 17:00 (SAST) | Phased Daytime & Scheduled Maintenance Windows for Active Commercial Venues',
   accreditations: [
-    'SANS 10400 Architectural & Building Interior Fit-Out Aligned',
-    'SANS 10142-1 Certified Electrical Integration for Illuminated Cabinetry',
-    'OHSAct 85 of 1993 Commercial Site Health & Safety Compliant',
-    'SABS Commercial-Grade Board, Hardwood & Architectural Glazing Specs',
+    'Workshop Pre-Assembly & Dimensional Quality Verification',
+    'Commercial-Grade Timber, Veneer, Solid Surface & Glazing Integration',
+    'Phased On-Site Fitting Coordinated Around Client Operating Hours',
+    '[Trade Certification / Industry Membership Placeholder — To Be Supplied]',
   ],
 };
+
+export const ECOSYSTEM_PARTNERS = [
+  {
+    name: 'AfriSMME Hub',
+    role: 'Hospitality & Commercial Support Ecosystem',
+    url: 'https://hospitality.afrismme.com',
+  },
+  {
+    name: 'Cane Africa',
+    role: 'Luxury Woven & Hospitality Seating',
+    url: 'https://www.caneafrica.co.za/',
+  },
+  {
+    name: 'The Wood Doctor',
+    role: 'Artisanal Timber & Furniture Restoration',
+    url: 'https://wooddoctor.co.za/',
+  },
+  {
+    name: 'AfriShades',
+    role: 'Commercial Cantilever & Terrace Shading',
+    url: 'https://afrishades.co.za/',
+  },
+  {
+    name: 'Scinovalities',
+    role: 'Digital, Engineering & AI Technology Partner',
+    url: 'https://scinovalities.co.za/',
+  },
+];

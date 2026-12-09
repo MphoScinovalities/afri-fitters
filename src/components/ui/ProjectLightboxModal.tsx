@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect } from 'react';
 import {
   X,
@@ -8,112 +10,98 @@ import {
   MessageCircle,
   Info,
 } from 'lucide-react';
-import { CompanyConfig, PortfolioItem } from '../../types';
-import { buildWhatsAppEnquiryUrl } from '../../data/companyConfig';
+import { PortfolioItem } from '@/types';
+import { COMPANY_DETAILS } from '@/lib/constants';
+import { buildWhatsAppEnquiryUrl } from '@/data/companyConfig';
 
 interface ProjectLightboxModalProps {
   project: PortfolioItem | null;
   projectList: PortfolioItem[];
-  companyConfig: CompanyConfig;
   onClose: () => void;
   onSelectProject: (project: PortfolioItem) => void;
   onRequestSimilar: (project: PortfolioItem) => void;
 }
 
-export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
+/**
+ * PROJECT LIGHTBOX MODAL
+ * STRICT RULE: ZERO WRITING OVERLAID ON THE PHOTOGRAPH STAGE.
+ */
+export function ProjectLightboxModal({
   project,
   projectList,
-  companyConfig,
   onClose,
   onSelectProject,
   onRequestSimilar,
-}) => {
+}: ProjectLightboxModalProps) {
   const currentIndex = project
     ? projectList.findIndex((item) => item.id === project.id)
     : -1;
 
   useEffect(() => {
     if (!project) return;
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
       } else if (e.key === 'ArrowRight' && projectList.length > 1) {
-        const nextIdx = (currentIndex + 1) % projectList.length;
-        onSelectProject(projectList[nextIdx]);
+        onSelectProject(projectList[(currentIndex + 1) % projectList.length]);
       } else if (e.key === 'ArrowLeft' && projectList.length > 1) {
-        const prevIdx = (currentIndex - 1 + projectList.length) % projectList.length;
-        onSelectProject(projectList[prevIdx]);
+        onSelectProject(
+          projectList[(currentIndex - 1 + projectList.length) % projectList.length]
+        );
       }
     };
-
     window.addEventListener('keydown', handleKeyDown);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
-    };
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [project, currentIndex, projectList, onClose, onSelectProject]);
 
   if (!project) return null;
 
-  const handlePrev = () => {
-    if (projectList.length <= 1) return;
-    const prevIdx = (currentIndex - 1 + projectList.length) % projectList.length;
-    onSelectProject(projectList[prevIdx]);
-  };
-
-  const handleNext = () => {
-    if (projectList.length <= 1) return;
-    const nextIdx = (currentIndex + 1) % projectList.length;
-    onSelectProject(projectList[nextIdx]);
-  };
-
-  const whatsappUrl = buildWhatsAppEnquiryUrl(companyConfig.whatsappNumber, {
+  const whatsappUrl = buildWhatsAppEnquiryUrl(COMPANY_DETAILS.contact.whatsappNumber, {
     projectType: project.category,
-    description: `Enquiring about custom specification inspired by "${project.title}" (${project.environment}).`,
+    description: `Enquiring about a custom project similar to "${project.title}" (${project.environment}).`,
   });
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-charcoal-950/90 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="lightbox-title"
+      aria-labelledby="project-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-6xl rounded-2xl overflow-hidden bg-[#141519] border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.85)] grid grid-cols-1 lg:grid-cols-12 my-auto"
+        className="relative w-full max-w-6xl bg-white border border-ivory-300 rounded-sm overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12 max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Left High-Resolution Image Viewer (7 Columns) */}
-        <div className="lg:col-span-7 relative bg-[#09090B] flex items-center justify-center min-h-[300px] sm:min-h-[460px] lg:min-h-[580px]">
+        {/* Left 8 Cols: 100% Pure Unobstructed Photograph Stage — ZERO Text on Image */}
+        <div className="lg:col-span-8 relative bg-charcoal-950 flex items-center justify-center min-h-[280px] sm:min-h-[440px] max-h-[58vh] lg:max-h-[92vh]">
           <img
             src={project.image}
             alt={project.title}
-            className="w-full h-full max-h-[75vh] object-contain"
+            className="max-w-full max-h-[56vh] lg:max-h-[88vh] object-contain"
           />
-
-          <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 font-mono-tech text-xs text-[#FAF7F2]">
-            {String(currentIndex + 1).padStart(2, '0')} /{' '}
-            {String(projectList.length).padStart(2, '0')}
-          </div>
 
           {projectList.length > 1 && (
             <>
               <button
                 type="button"
-                onClick={handlePrev}
-                aria-label="Previous showroom item"
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/75 hover:bg-[#C59B6D] text-[#FAF7F2] hover:text-[#0D0D0F] border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                onClick={() =>
+                  onSelectProject(
+                    projectList[(currentIndex - 1 + projectList.length) % projectList.length]
+                  )
+                }
+                aria-label="Previous project"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-sm bg-white/90 hover:bg-bronze-400 text-charcoal-950 border border-ivory-300 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
                 type="button"
-                onClick={handleNext}
-                aria-label="Next showroom item"
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/75 hover:bg-[#C59B6D] text-[#FAF7F2] hover:text-[#0D0D0F] border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                onClick={() =>
+                  onSelectProject(projectList[(currentIndex + 1) % projectList.length])
+                }
+                aria-label="Next project"
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-sm bg-white/90 hover:bg-bronze-400 text-charcoal-950 border border-ivory-300 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -121,95 +109,85 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
           )}
         </div>
 
-        {/* Right Architectural Specification Panel (5 Columns) */}
-        <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6 max-h-[85vh] overflow-y-auto">
-          <div className="space-y-5">
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-1">
-                <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#C59B6D] block">
-                  {project.category}
-                </span>
-                <span className="inline-block px-2.5 py-0.5 rounded bg-white/8 border border-white/12 font-mono-tech text-[10px] text-[#D8B48A]">
-                  {project.attribution}
-                </span>
-              </div>
-
+        {/* Right 4 Cols: All Specifications & Metadata Strictly Outside the Picture */}
+        <div className="lg:col-span-4 p-6 sm:p-7 flex flex-col justify-between overflow-y-auto space-y-6 bg-ivory-100">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-ivory-300">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-bronze-600">
+                Project {currentIndex + 1} of {projectList.length}
+              </span>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close project viewer"
-                className="w-9 h-9 rounded-lg bg-white/8 hover:bg-white/15 border border-white/15 flex items-center justify-center text-[#FAF7F2] cursor-pointer shrink-0"
+                aria-label="Close project detail"
+                className="p-2 rounded-sm bg-white hover:bg-ivory-200 border border-ivory-300 text-charcoal-900 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div>
+              <span className="font-mono text-[11px] uppercase tracking-widest text-charcoal-500 font-bold">
+                {project.category} • {project.environment}
+              </span>
               <h3
-                id="lightbox-title"
-                className="font-display text-2xl sm:text-3xl font-semibold text-[#FAF7F2] leading-tight"
+                id="project-modal-title"
+                className="font-display text-2xl sm:text-3xl font-bold text-charcoal-950 mt-1 leading-tight"
               >
                 {project.title}
               </h3>
-              <p className="font-mono-tech text-xs text-[#FAF7F2]/55 mt-1">
-                Environment: {project.environment}
-              </p>
-              <p className="text-sm text-[#FAF7F2]/80 leading-relaxed mt-3">
-                {project.summary}
-              </p>
             </div>
 
-            <div>
-              <h4 className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#C59B6D] mb-2.5">
+            <p className="text-sm text-charcoal-700 leading-relaxed">
+              {project.summary}
+            </p>
+
+            <div className="space-y-2 pt-2 border-t border-ivory-300">
+              <span className="font-mono text-[11px] uppercase tracking-wider font-bold text-charcoal-900 block">
+                Scope &amp; Craft Highlights
+              </span>
+              {project.scopeHighlights.map((hl) => (
+                <div key={hl} className="flex items-start gap-2 text-xs text-charcoal-800">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-bronze-600 shrink-0 mt-0.5" />
+                  <span>{hl}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-2 border-t border-ivory-300">
+              <span className="font-mono text-[11px] uppercase tracking-wider font-bold text-charcoal-900 block mb-2">
                 Materials &amp; Finishes
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {project.materials.map((mat) => (
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {project.materials.map((m) => (
                   <span
-                    key={mat}
-                    className="px-3 py-1 rounded-md bg-white/[0.05] border border-white/10 text-xs text-[#FAF7F2]/85"
+                    key={m}
+                    className="px-2.5 py-1 rounded-sm bg-white border border-ivory-300 text-xs text-charcoal-800"
                   >
-                    {mat}
+                    {m}
                   </span>
                 ))}
               </div>
             </div>
 
-            <div>
-              <h4 className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#C59B6D] mb-2.5">
-                Joinery &amp; Fitting Highlights
-              </h4>
-              <ul className="space-y-2">
-                {project.scopeHighlights.map((point) => (
-                  <li
-                    key={point}
-                    className="flex items-start gap-2.5 text-xs sm:text-sm text-[#FAF7F2]/80"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-[#C59B6D] shrink-0 mt-0.5" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
             {project.attribution === 'Design Direction Reference' && (
-              <div className="p-3.5 rounded-xl bg-[#C59B6D]/8 border border-[#C59B6D]/25 flex items-start gap-2.5 text-xs text-[#FAF7F2]/75 leading-relaxed">
-                <Info className="w-4 h-4 text-[#C59B6D] shrink-0 mt-0.5" />
+              <div className="p-3 bg-bronze-50 border border-bronze-300 rounded-sm flex items-start gap-2 text-[11px] text-charcoal-700">
+                <Info className="w-3.5 h-3.5 text-bronze-600 shrink-0 mt-0.5" />
                 <span>
                   {project.attributionNote ||
-                    'Presented as architectural design inspiration demonstrating Afri Fitters custom joinery, counter fabrication, and interior-fitting capabilities.'}
+                    'Design capability reference illustrating bespoke commercial joinery specification.'}
                 </span>
               </div>
             )}
           </div>
 
-          <div className="pt-4 border-t border-white/10 space-y-2.5">
+          <div className="space-y-2.5 pt-4 border-t border-ivory-300">
             <button
               type="button"
               onClick={() => onRequestSimilar(project)}
-              className="w-full py-3.5 px-5 rounded-xl bg-[#C59B6D] hover:bg-[#D5B084] text-[#0D0D0F] text-xs font-extrabold uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-3.5 px-5 rounded-sm bg-bronze-400 hover:bg-bronze-300 text-charcoal-950 font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <span>Request Custom Quotation for Similar Build</span>
+              <span>Request Quote for Similar Project</span>
               <ArrowUpRight className="w-4 h-4" />
             </button>
 
@@ -217,14 +195,14 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3 px-5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-semibold uppercase tracking-[0.13em] flex items-center justify-center gap-2 transition-colors"
+              className="w-full py-3 px-5 rounded-sm bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>WhatsApp Desk ({companyConfig.emergencyHotline})</span>
+              <span>Enquire via WhatsApp</span>
             </a>
           </div>
         </div>
       </div>
     </div>
   );
-};
+}

@@ -1,217 +1,237 @@
+'use client';
+
 import React from 'react';
-import { Phone, ShieldCheck, ArrowUpRight, Lock } from 'lucide-react';
-import { AfriFittersLogo } from '../brand/AfriFittersLogo';
-import { CompanyConfig, PortfolioCategory } from '../../types';
-import { PORTFOLIO_CATEGORIES, SERVICES_DATA } from '../../data/afriFittersData';
+import Link from 'next/link';
+import {
+  PhoneCall,
+  Mail,
+  MapPin,
+  ShieldCheck,
+  Clock,
+  ExternalLink,
+  MessageSquare,
+} from 'lucide-react';
+import { BrandLogo } from '@/components/ui/BrandLogo';
+import { COMPANY_DETAILS, ECOSYSTEM_PARTNERS } from '@/lib/constants';
+import { SERVICES_DATA } from '@/data/afriFittersData';
 
-interface FooterProps {
-  companyConfig: CompanyConfig;
-  onNavigate: (sectionId: string) => void;
-  onSelectPortfolioCategory: (category: PortfolioCategory) => void;
-  onOpenQuote: () => void;
-  onOpenBrandKit: () => void;
-  onOpenAdmin: () => void;
-}
+export function Footer() {
+  const currentYear = new Date().getFullYear();
 
-export const Footer: React.FC<FooterProps> = ({
-  companyConfig,
-  onNavigate,
-  onSelectPortfolioCategory,
-  onOpenQuote,
-  onOpenBrandKit,
-  onOpenAdmin,
-}) => {
   return (
-    <footer className="bg-[#08080A] text-[#FAF7F2] pt-16 pb-10 border-t border-white/12 text-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Callout Banner (Matching Afri Fans / VentAxis Specification) */}
-        <div className="bg-gradient-to-r from-[#171615] via-[#2A2118] to-[#593E25] rounded-2xl p-7 sm:p-9 mb-14 shadow-2xl border border-[#C59B6D]/35 flex flex-col lg:flex-row items-center justify-between gap-6">
-          <div className="space-y-2 text-center lg:text-left">
-            <span className="inline-block text-[#0D0D0F] bg-[#D8B48A] px-3 py-1 rounded-full text-[11px] font-mono-tech uppercase tracking-[0.16em] font-bold">
-              Custom Carpentry, Cabinetry &amp; Shopfitting
-            </span>
-            <h3 className="font-display text-2xl sm:text-4xl font-semibold text-[#FAF7F2]">
-              Ready to transform your commercial, hospitality or residential space?
+    <footer className="bg-ivory-200 border-t border-bronze-400/50 text-charcoal-900 pt-16 sm:pt-20 pb-12 overflow-hidden relative">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-40 bg-gradient-to-b from-bronze-400/10 to-transparent pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 pb-14 border-b border-ivory-300">
+          {/* Column 1 & 2: Brand & AfriSMME Hub Positioning */}
+          <div className="lg:col-span-2 flex flex-col items-start pr-0 lg:pr-8">
+            <Link
+              href="/"
+              className="mb-5 focus:outline-none focus:ring-2 focus:ring-bronze-400 rounded-sm"
+            >
+              <BrandLogo size="lg" />
+            </Link>
+
+            <p className="text-sm sm:text-base text-charcoal-700 font-normal leading-relaxed mb-6 max-w-md">
+              AfriFitters delivers precision carpentry, custom cabinetry, commercial shopfitting, reception desks, and turnkey interior-fitting solutions across residential, hospitality, and commercial environments within the AfriSMME Hub ecosystem.
+            </p>
+
+            <div className="flex flex-wrap gap-2.5">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-white border border-ivory-300 text-xs font-mono font-bold text-charcoal-900 shadow-sm">
+                <Clock className="w-3.5 h-3.5 text-emerald-700" />
+                Phased Installation Scheduling
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-white border border-ivory-300 text-xs font-mono font-bold text-charcoal-900 shadow-sm">
+                <ShieldCheck className="w-3.5 h-3.5 text-bronze-600" />
+                Lyndhurst Workshop Fabricated
+              </span>
+            </div>
+          </div>
+
+          {/* Column 3: Core Services */}
+          <div className="flex flex-col">
+            <h3 className="text-xs uppercase tracking-widest text-bronze-600 font-extrabold mb-5 font-mono">
+              Specialist Services
             </h3>
-            <p className="text-[#FAF7F2]/80 text-xs sm:text-sm max-w-2xl">
-              Turnkey hotel &amp; office reception counters, illuminated cinema and retail stations, contemporary kitchens, wardrobes, and architectural woodwork across Gauteng.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3.5 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenQuote}
-              className="px-6 py-3.5 bg-[#FAF7F2] hover:bg-[#D8B48A] text-[#0D0D0F] font-extrabold text-xs uppercase tracking-[0.13em] rounded-xl shadow-lg transition-all flex items-center gap-2 group cursor-pointer"
-            >
-              <span>REQUEST PROJECT QUOTE</span>
-              <ArrowUpRight className="w-4 h-4 text-[#9B6B43] group-hover:text-[#0D0D0F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
-            <a
-              href={`tel:${companyConfig.telephone.replace(/\s+/g, '')}`}
-              className="px-5 py-3.5 bg-[#0D0D0F]/85 hover:bg-[#0D0D0F] text-[#FAF7F2] font-semibold text-xs rounded-xl border border-white/20 transition-colors flex items-center gap-2"
-            >
-              <Phone className="w-4 h-4 text-[#C59B6D]" />
-              <span>{companyConfig.telephone}</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Main 5-Column Corporate Footer */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10">
-          {/* Column 1-2: Brand & Configurable Legal Entity */}
-          <div className="lg:col-span-2 space-y-4">
-            <AfriFittersLogo variant="light" />
-            <p className="text-[#FAF7F2]/65 text-xs leading-relaxed max-w-sm mt-3">
-              Afri Fitters is a premier carpentry, bespoke cabinetry, and commercial interior-fitting contractor in Gauteng, South Africa. Delivering precision reception counters, hospitality bars, retail shopfitting, and luxury residential joinery.
-            </p>
-
-            {/* Legal Entity & Gauteng Depot Box */}
-            <div className="p-4 bg-[#111215] rounded-xl border border-white/10 text-xs space-y-1.5 text-[#FAF7F2]/75">
-              <div className="flex items-center gap-1.5 text-[#FAF7F2] font-semibold">
-                <ShieldCheck className="w-4 h-4 text-[#C59B6D]" />
-                <span>{companyConfig.legalCompanyName}</span>
-              </div>
-              <div className="text-[11px] text-[#FAF7F2]/55 font-mono-tech">
-                Registration: {companyConfig.registrationNumber}
-              </div>
-              <div className="text-[11px] text-[#FAF7F2]/55 font-mono-tech">
-                VAT: {companyConfig.vatNumber}
-              </div>
-              <div className="text-[11px] text-[#FAF7F2]/60 pt-1.5 border-t border-white/8">
-                {companyConfig.physicalAddress}
-              </div>
-              <div className="text-[11px] text-[#D8B48A] font-mono-tech pt-0.5">
-                Tel: {companyConfig.telephone} • Call/WhatsApp: {companyConfig.emergencyHotline}
-              </div>
-              <div className="text-[11px] text-[#FAF7F2]/70 font-mono-tech">
-                {companyConfig.email}
-              </div>
-            </div>
-          </div>
-
-          {/* Column 3: Core Carpentry Divisions */}
-          <div className="space-y-3">
-            <h4 className="font-mono-tech font-semibold text-[#C59B6D] text-xs uppercase tracking-[0.16em]">
-              Specialist Divisions
-            </h4>
-            <ul className="space-y-2 text-xs text-[#FAF7F2]/75">
-              {SERVICES_DATA.map((service) => (
-                <li key={service.id}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('services')}
-                    className="hover:text-[#C59B6D] transition-colors text-left cursor-pointer"
+            <ul className="space-y-2.5 text-sm font-medium">
+              {SERVICES_DATA.map((srv) => (
+                <li key={srv.id}>
+                  <Link
+                    href={`/services#${srv.id}`}
+                    className="text-charcoal-800 hover:text-bronze-600 transition-colors"
                   >
-                    {service.title}
-                  </button>
+                    {srv.number}. {srv.title}
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Column 4: Portfolio Showroom & Master Catalogue */}
-          <div className="space-y-3">
-            <h4 className="font-mono-tech font-semibold text-[#C59B6D] text-xs uppercase tracking-[0.16em]">
-              Catalogue &amp; Showroom
-            </h4>
-            <ul className="space-y-2 text-xs text-[#FAF7F2]/75">
+          {/* Column 4: Site Architecture & Ecosystem */}
+          <div className="flex flex-col">
+            <h3 className="text-xs uppercase tracking-widest text-bronze-600 font-extrabold mb-5 font-mono">
+              Pages &amp; Ecosystem
+            </h3>
+            <ul className="space-y-2.5 text-sm font-medium">
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('catalogue')}
-                  className="text-[#D8B48A] hover:text-[#FAF7F2] font-bold transition-colors text-left cursor-pointer"
-                >
-                  ★ Full Master Catalogue (All 93 Photos)
-                </button>
+                <Link href="/" className="text-charcoal-800 hover:text-bronze-600 transition-colors">
+                  Home
+                </Link>
               </li>
-              {PORTFOLIO_CATEGORIES.map((cat) => (
-                <li key={cat}>
-                  <button
-                    type="button"
-                    onClick={() => onSelectPortfolioCategory(cat)}
-                    className="hover:text-[#C59B6D] transition-colors text-left cursor-pointer"
-                  >
-                    {cat === 'All' ? 'Showroom Highlights (24)' : cat}
-                  </button>
-                </li>
-              ))}
+              <li>
+                <Link href="/about" className="text-charcoal-800 hover:text-bronze-600 transition-colors">
+                  About AfriFitters
+                </Link>
+              </li>
+              <li>
+                <Link href="/projects" className="text-charcoal-800 hover:text-bronze-600 transition-colors">
+                  Projects &amp; Portfolio
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/catalogue"
+                  className="text-bronze-700 font-bold hover:text-charcoal-950 transition-colors"
+                >
+                  Master Catalogue (93 Photos)
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="text-charcoal-800 hover:text-bronze-600 transition-colors">
+                  Request a Quote / Contact
+                </Link>
+              </li>
             </ul>
+
+            <div className="mt-6 pt-4 border-t border-ivory-300">
+              <h4 className="text-[11px] uppercase tracking-widest text-bronze-600 font-extrabold mb-2.5 font-mono">
+                AfriSMME Hub Divisions
+              </h4>
+              <ul className="space-y-1.5 text-xs font-medium">
+                {ECOSYSTEM_PARTNERS.slice(0, 4).map((partner) => (
+                  <li key={partner.name}>
+                    <a
+                      href={partner.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-charcoal-700 hover:text-bronze-600 inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <span>{partner.name}</span>
+                      <ExternalLink className="w-3 h-3 text-bronze-500" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
-          {/* Column 5: Gauteng Operational Hubs & Compliance */}
-          <div className="space-y-3">
-            <h4 className="font-mono-tech font-semibold text-[#C59B6D] text-xs uppercase tracking-[0.16em]">
-              Gauteng Operational Hubs
-            </h4>
-            <div className="space-y-2 text-xs text-[#FAF7F2]/70">
-              <div>
-                <span className="font-semibold text-[#FAF7F2]">Johannesburg:</span> Lyndhurst, Sandton, Rosebank, Randburg, CBD.
+          {/* Column 5: Direct Contact & Headquarters */}
+          <div className="flex flex-col">
+            <h3 className="text-xs uppercase tracking-widest text-bronze-600 font-extrabold mb-5 font-mono">
+              Workshop &amp; Enquiries
+            </h3>
+            <div className="space-y-4 text-sm">
+              <div className="flex items-start gap-3">
+                <PhoneCall className="w-4 h-4 text-bronze-600 shrink-0 mt-1" />
+                <div>
+                  <p className="text-[11px] text-charcoal-500 font-bold uppercase tracking-wider">
+                    Landline &amp; Direct Call
+                  </p>
+                  <a
+                    href={`tel:${COMPANY_DETAILS.contact.officeTel}`}
+                    className="text-charcoal-950 font-mono font-bold hover:text-bronze-600 block"
+                  >
+                    {COMPANY_DETAILS.contact.officeDisplay}
+                  </a>
+                  <a
+                    href={`tel:${COMPANY_DETAILS.contact.mobileTel}`}
+                    className="text-charcoal-700 text-xs font-mono font-semibold hover:text-bronze-600 block"
+                  >
+                    {COMPANY_DETAILS.contact.mobileDisplay}
+                  </a>
+                </div>
               </div>
-              <div>
-                <span className="font-semibold text-[#FAF7F2]">Ekurhuleni:</span> Bedfordview, Kempton Park, Boksburg, Germiston.
-              </div>
-              <div>
-                <span className="font-semibold text-[#FAF7F2]">Tshwane (Pretoria):</span> Menlyn, Centurion, Hatfield, East.
-              </div>
-              <div>
-                <span className="font-semibold text-[#FAF7F2]">Greater Gauteng:</span> Midrand, Waterfall &amp; Vaal Triangle.
-              </div>
-            </div>
 
-            <div className="pt-3 border-t border-white/10">
-              <div className="text-[11px] text-[#C59B6D] font-semibold mb-1">
-                Craft &amp; Trade Standards:
+              <div className="flex items-start gap-3">
+                <MessageSquare className="w-4 h-4 text-emerald-700 shrink-0 mt-1" />
+                <div>
+                  <p className="text-[11px] text-charcoal-500 font-bold uppercase tracking-wider">
+                    WhatsApp Project Desk
+                  </p>
+                  <a
+                    href={COMPANY_DETAILS.contact.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-emerald-800 font-mono font-bold hover:underline text-xs"
+                  >
+                    Chat on WhatsApp ({COMPANY_DETAILS.contact.mobileDisplay})
+                  </a>
+                </div>
               </div>
-              <div className="text-[10.5px] text-[#FAF7F2]/55 space-y-0.5">
-                <div>• SANS 10400 Interior Building Compliance</div>
-                <div>• SANS 10142-1 Illuminated Joinery Wiring</div>
-                <div>• OHSAct 85 of 1993 Site Fitting Safety</div>
-                <div>• SABS Commercial Board &amp; Timber Specs</div>
+
+              <div className="flex items-start gap-3">
+                <Mail className="w-4 h-4 text-bronze-600 shrink-0 mt-1" />
+                <div>
+                  <p className="text-[11px] text-charcoal-500 font-bold uppercase tracking-wider">
+                    Quotations &amp; Drawings
+                  </p>
+                  <a
+                    href={`mailto:${COMPANY_DETAILS.contact.email}`}
+                    className="text-charcoal-950 font-semibold hover:text-bronze-600 break-all text-xs sm:text-sm"
+                  >
+                    {COMPANY_DETAILS.contact.email}
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <MapPin className="w-4 h-4 text-bronze-600 shrink-0 mt-1" />
+                <div>
+                  <p className="text-[11px] text-charcoal-500 font-bold uppercase tracking-wider">
+                    Workshop &amp; Headquarters
+                  </p>
+                  <a
+                    href={COMPANY_DETAILS.address.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs sm:text-sm text-charcoal-900 hover:text-bronze-600 font-medium leading-relaxed block"
+                  >
+                    77 Wilmington Crescent, Lyndhurst, Johannesburg
+                  </a>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* POPIA & Regulatory Bottom Bar */}
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#FAF7F2]/55">
-          <div className="space-y-1 text-center md:text-left">
-            <div>
-              &copy; {new Date().getFullYear()} {companyConfig.legalCompanyName}. All rights reserved. Crafting Spaces. Creating Experiences.
-            </div>
-            <div className="text-[11px] text-[#FAF7F2]/45">
-              POPIA Notice: Afri Fitters processes client and project data strictly in accordance with the Protection of Personal Information Act No. 4 of 2013 (POPIA).
-            </div>
-          </div>
+        {/* Bottom Bar */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm font-medium text-charcoal-700">
+          <p>
+            &copy; {currentYear} AfriFitters — Part of the{' '}
+            <span className="font-bold text-charcoal-950">AfriSMME Hub</span> Ecosystem. Digital &amp; Technology Partner —{' '}
+            <a
+              href="https://scinovalities.co.za/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-charcoal-950 font-bold hover:text-bronze-600 transition-colors underline underline-offset-2 decoration-bronze-400"
+            >
+              Scinovalities
+            </a>
+            .
+          </p>
 
-          <div className="flex items-center gap-4 flex-wrap justify-center">
-            <button
-              type="button"
-              onClick={onOpenBrandKit}
-              className="hover:text-[#FAF7F2] transition-colors cursor-pointer"
-            >
-              Brand Identity Guidelines
-            </button>
-            <span>•</span>
-            <button
-              type="button"
-              onClick={() => onNavigate('contact')}
-              className="hover:text-[#FAF7F2] transition-colors cursor-pointer"
-            >
-              Direct Workshop Contact
-            </button>
-            <span>•</span>
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className="flex items-center gap-1 hover:text-[#C59B6D] transition-colors cursor-pointer"
-            >
-              <Lock className="w-3 h-3" />
-              <span>Admin Management</span>
-            </button>
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <Link href="/sitemap.xml" className="text-charcoal-700 hover:text-bronze-600">
+              Sitemap
+            </Link>
+            <span className="text-ivory-400">|</span>
+            <span className="text-bronze-600 font-mono font-bold">
+              Crafting Spaces. Creating Experiences.
+            </span>
           </div>
         </div>
       </div>
     </footer>
   );
-};
+}

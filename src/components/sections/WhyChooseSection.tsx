@@ -1,63 +1,102 @@
-import React from 'react';
-import { ShieldCheck, Building2, ArrowRight } from 'lucide-react';
-import { CLIENT_SECTORS, WHY_CHOOSE_ITEMS } from '../../data/afriFittersData';
+'use client';
 
-interface WhyChooseSectionProps {
-  onEnquire: () => void;
+import React, { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ShieldCheck, Check, X } from 'lucide-react';
+import { WHY_CHOOSE_ITEMS } from '@/data/afriFittersData';
+import { SectionHeading } from '@/components/ui/SectionHeading';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
 }
 
-export const WhyChooseSection: React.FC<WhyChooseSectionProps> = ({ onEnquire }) => {
+const COMPARISON_ROWS = [
+  {
+    aspect: 'Accountability & Management',
+    fragmented: 'Separate carpenter, stone supplier, glass fitter, and electrician with split responsibility.',
+    afriFitters: 'Single coordinated AfriFitters project lead overseeing carcass, stone, glass, and LED integration.',
+  },
+  {
+    aspect: 'Fabrication Accuracy',
+    fragmented: 'Excessive raw cutting on site creating dust, noise, and inconsistent tolerances.',
+    afriFitters: 'Precision off-site cutting, edge-banding, and trial assembly in our Lyndhurst workshop.',
+  },
+  {
+    aspect: 'Operational Disruption',
+    fragmented: 'Unplanned daytime downtime disrupting hotel guests, retail shoppers, or office teams.',
+    afriFitters: 'Scheduled & phased installation windows coordinated around venue trading hours.',
+  },
+];
+
+export function WhyChooseSection() {
+  const wrapRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !wrapRef.current) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      const cards = wrapRef.current?.querySelectorAll('.gsap-why-card');
+      if (cards && cards.length > 0) {
+        gsap.fromTo(
+          cards,
+          { opacity: 0, y: 26 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: wrapRef.current,
+              start: 'top 85%',
+              toggleActions: 'play none none none',
+            },
+          }
+        );
+      }
+    }, wrapRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
-      id="why-us"
-      aria-labelledby="why-heading"
-      className="py-20 lg:py-28 bg-[#F4EFE6] text-[#141416] border-y border-[#E2D9C8]"
+      id="why-choose"
+      ref={wrapRef}
+      aria-labelledby="why-choose-heading"
+      className="py-20 sm:py-28 bg-ivory-200 border-b border-ivory-300"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Heading */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
-          <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141416]/6 border border-[#141416]/12">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#9B6B43]" />
-              <span className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.18em] text-[#684326]">
-                Why Choose Afri Fitters
-              </span>
-            </div>
-
-            <h2
-              id="why-heading"
-              className="font-display text-3xl sm:text-5xl font-semibold text-[#141416] leading-[1.08]"
-            >
-              Engineered for Reliability.{' '}
-              <span className="italic font-medium text-[#8B5E3C]">Finished with Precision.</span>
-            </h2>
-          </div>
-
-          <p className="text-sm sm:text-base text-[#544E46] max-w-md leading-relaxed">
-            Whether outfitting a commercial concourse, boutique hotel lobby, or private residence, our focus remains structural accuracy and lasting visual appeal.
-          </p>
-        </div>
+        <SectionHeading
+          badge="Why Choose AfriFitters"
+          title="Engineered for Reliability."
+          highlightedTitle="Finished with Precision."
+          description="We combine workshop accuracy, commercial-grade substrates, and disciplined site installation across residential, hospitality, and retail projects."
+        />
 
         {/* 6 Core Differentiator Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {WHY_CHOOSE_ITEMS.map((item) => (
             <div
               key={item.number}
-              className="p-7 rounded-2xl bg-[#FAF7F2] border border-[#E2D9C8] hover:border-[#9B6B43]/60 transition-all shadow-[0_8px_28px_rgba(20,20,22,0.04)] flex flex-col justify-between"
+              className="gsap-why-card p-7 bg-white border border-ivory-300 hover:border-bronze-500 rounded-sm float-card-shadow transition-colors flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-mono-tech text-xs font-bold tracking-[0.18em] text-[#9B6B43]">
-                    {item.number}
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-ivory-200">
+                  <span className="font-mono text-xs font-bold tracking-widest text-bronze-600">
+                    STANDARD {item.number}
                   </span>
-                  <span className="w-8 h-[1.5px] bg-[#C59B6D]" />
+                  <span className="w-8 h-[1.5px] bg-bronze-400" />
                 </div>
 
-                <h3 className="font-display text-2xl sm:text-[26px] font-semibold text-[#141416]">
+                <h3 className="font-display text-2xl font-bold text-charcoal-950">
                   {item.title}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-[#575048] mt-2.5 leading-relaxed">
+                <p className="text-sm text-charcoal-700 mt-2.5 leading-relaxed">
                   {item.description}
                 </p>
               </div>
@@ -65,40 +104,40 @@ export const WhyChooseSection: React.FC<WhyChooseSectionProps> = ({ onEnquire })
           ))}
         </div>
 
-        {/* Industries & Decision-Makers Served Band */}
-        <div className="mt-14 p-7 sm:p-10 rounded-2xl bg-[#141416] text-[#FAF7F2] border border-[#C59B6D]/30 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#C59B6D]">
-              <Building2 className="w-4 h-4" />
-              <span>Trusted Across Sectors</span>
+        {/* Strategic Comparison Matrix (AfriSMME Hub Standard) */}
+        <div className="mt-14 bg-white border border-ivory-300 rounded-sm overflow-hidden shadow-architectural">
+          <div className="px-6 py-4 bg-charcoal-950 text-ivory-50 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-bronze-300 font-bold">
+              <ShieldCheck className="w-4 h-4 text-bronze-400" />
+              <span>The Coordinated Fit-Out Difference</span>
             </div>
-
-            <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#FAF7F2]">
-              Tailored Interior Fitting for Commercial &amp; Residential Clients
-            </h3>
-
-            <div className="flex flex-wrap gap-2 pt-1">
-              {CLIENT_SECTORS.map((sector) => (
-                <span
-                  key={sector}
-                  className="px-3 py-1.5 rounded-lg bg-white/[0.06] border border-white/12 text-xs font-medium text-[#FAF7F2]/85"
-                >
-                  {sector}
-                </span>
-              ))}
-            </div>
+            <span className="text-xs text-ivory-300/75">
+              AfriSMME Hub Operational Governance
+            </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onEnquire}
-            className="shrink-0 inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-[#C59B6D] hover:bg-[#D5B084] text-[#0D0D0F] text-xs font-bold uppercase tracking-[0.15em] transition-colors cursor-pointer"
-          >
-            <span>Request a Quotation</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <div className="divide-y divide-ivory-200">
+            {COMPARISON_ROWS.map((row) => (
+              <div
+                key={row.aspect}
+                className="grid grid-cols-1 lg:grid-cols-12 p-5 sm:p-6 gap-4 items-center"
+              >
+                <div className="lg:col-span-3 font-display text-lg sm:text-xl font-bold text-charcoal-950">
+                  {row.aspect}
+                </div>
+                <div className="lg:col-span-4 flex items-start gap-2.5 text-xs sm:text-sm text-charcoal-600">
+                  <X className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
+                  <span>{row.fragmented}</span>
+                </div>
+                <div className="lg:col-span-5 flex items-start gap-2.5 text-xs sm:text-sm text-charcoal-950 font-medium bg-bronze-50 p-3.5 rounded-sm border border-bronze-300">
+                  <Check className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                  <span>{row.afriFitters}</span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
-};
+}
