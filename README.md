@@ -30,15 +30,16 @@
 ## Visual & Animation Principles
 
 1. **Zero Writing on Photographs:** Every photograph across the Hero, Services, Projects, Kinetic Filmstrips, Lightboxes, and 93-Piece Catalogue renders 100% unobstructed without overlaid text, badges, or dark scrims.
-2. **8 Cinematic GSAP (`gsap` + `ScrollTrigger`) Animations** (with full `prefers-reduced-motion` accessibility compliance):
-   1. Dual-Blade Architectural Shutter Unveil + Ken-Burns Lens Push + Live Timeline Scrubber (`HeroSection.tsx`)
-   2. Masked Line-by-Line Editorial Typography Stagger (`StaggerTextReveal.tsx`)
-   3. Dual-Curtain Wipe & Counter-Scale Image Unveil (`CinematicImageReveal.tsx`)
-   4. Scroll-Triggered Precision Telemetry Counters & Hairline Sweep (`AnimatedCounter.tsx`)
-   5. Multi-Plane Opposing Scroll-Scrubbed Parallax (`AboutSection.tsx`)
-   6. Dual-Rail Velocity-Reactive Infinite Architectural Filmstrip (`GsapShowcaseSection.tsx`)
-   7. ScrollTrigger Pinned Horizontal Projects Exhibition (`FeaturedProjectsSection.tsx`)
-   8. Scroll-Drawn Blueprint Process Timeline + Cursor-Magnetic Micro-Interactions (`ProcessSection.tsx`, `Button.tsx`)
+2. **8 Cinematic GSAP Animations Inside the Hero Section (`HeroSection.tsx`) + Full-Site ScrollTrigger Suite** (with `prefers-reduced-motion` accessibility compliance):
+   - **Hero Animation 01:** 5-Blade Vertical Timber Louver Shutter Choreography (opening unveil, Slide 01 transition & manual replay)
+   - **Hero Animation 02:** Diagonal Architectural Polygon Wipe + Upward Crane Pan (Slide 02)
+   - **Hero Animation 03:** Center-Split Cabinet Door Aperture + Lateral Tracking Glide (Slide 03)
+   - **Hero Animation 04:** Architectural Framing Iris Expand + Focus Contrast Pull (Slide 04)
+   - **Hero Animation 05:** Champagne-Bronze Light Blade Sweep + Outgoing Depth Recede (Slide 05)
+   - **Hero Animation 06:** Floor-to-Ceiling Rising Elevation Wipe + Ceiling Tilt (Slide 06)
+   - **Hero Animation 07:** 4-Slat Horizontal Venetian Shutter Choreography (Slide 07)
+   - **Hero Animation 08:** Top-Down Horizon Curtain Settle (Slide 08), layered with Continuous Camera Dolly-Pan, Slide-Synced 3D Masked Word Roll (`For Corporate Receptions.`..`For Sculpted Front Desks.`), Animated SVG Drafting Corner Reticles, Cursor-Reactive 3D Perspective Stage (`gsap.quickTo`), Dual Timeline Progress Bars, and `ScrollTrigger` Multi-Plane Hero Parallax
+   - **Site-Wide ScrollTrigger Suite:** Masked Editorial Typography (`StaggerTextReveal.tsx`), Dual-Curtain Image Unveils (`CinematicImageReveal.tsx`), Telemetry Counters (`AnimatedCounter.tsx`), Dual-Plane Parallax (`AboutSection.tsx`), Velocity-Reactive Kinetic Filmstrip (`GsapShowcaseSection.tsx`), Pinned Horizontal Projects Exhibition (`FeaturedProjectsSection.tsx`), and Scroll-Drawn Blueprint Process Line (`ProcessSection.tsx`)
 
 ---
 
